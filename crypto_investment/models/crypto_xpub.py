@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 from odoo import fields, models, api
 from odoo.exceptions import ValidationError, AccessError
+from .crypto_config import get_gap_limit, get_max_derivation_count
 import base58
 import hashlib
 import uuid
@@ -83,10 +84,16 @@ class CryptoInvestmentXpub(models.Model):
     xpub_public_key = fields.Char(string='Public Key', compute='_compute_xpub_details', store=False)
 
     # Address derivation settings
-    max_derivation_count = fields.Integer(string='Max Derivation Count', default=50,
-                                        help="Maximum number of addresses that can be derived at once")
-    gap_limit = fields.Integer(string='Gap Limit', default=20,
-                             help="Stop scanning after this many unused addresses")
+    max_derivation_count = fields.Integer(
+        string='Max Derivation Count',
+        default=lambda self: get_max_derivation_count(self.env),
+        help="Maximum number of addresses that can be derived at once",
+    )
+    gap_limit = fields.Integer(
+        string='Gap Limit',
+        default=lambda self: get_gap_limit(self.env),
+        help="Stop scanning after this many unused addresses",
+    )
 
     # Address tracking
     last_scanned_receive_index = fields.Integer(string='Last Scanned Receive Index', default=-1,

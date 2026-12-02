@@ -14,6 +14,8 @@ from dateutil.relativedelta import relativedelta
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 
+from .crypto_config import get_gap_limit
+
 _logger = logging.getLogger(__name__)
 
 
@@ -342,7 +344,10 @@ class CryptoInvestmentPsbt(models.Model):
                 addr_type = xpub._get_address_type_from_path(
                     xpub.derivation_path or "m"
                 )
-                count = max(int(xpub.gap_limit or 20), 20)
+                count = max(
+                    int(xpub.gap_limit or get_gap_limit(self.env)),
+                    get_gap_limit(self.env),
+                )
                 for change in (False, True):
                     derived = utils.derive_addresses_batch(
                         xpub.xpub,
@@ -653,7 +658,10 @@ class CryptoInvestmentPsbt(models.Model):
         # Search cached/derived addresses; limited range for safety.
         utils = self.env["crypto.bip32.utils"]
         addr_type = xpub._get_address_type_from_path(xpub.derivation_path or "m")
-        limit = max(int(xpub.gap_limit or 20), 20)
+        limit = max(
+            int(xpub.gap_limit or get_gap_limit(self.env)),
+            get_gap_limit(self.env),
+        )
         limit = max(
             limit,
             int(xpub.last_scanned_receive_index or -1) + 1,
