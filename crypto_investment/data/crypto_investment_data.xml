@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Sample crypto assets -->
+        <record id="crypto_asset_btc" model="crypto.investment.asset">
+            <field name="name">Bitcoin</field>
+            <field name="symbol">BTC</field>
+            <field name="coin_id">bitcoin</field>
+            <field name="asset_type">crypto</field>
+            <field name="blockchain">Bitcoin</field>
+        </record>
+
+        <record id="crypto_asset_eth" model="crypto.investment.asset">
+            <field name="name">Ethereum</field>
+            <field name="symbol">ETH</field>
+            <field name="coin_id">ethereum</field>
+            <field name="asset_type">crypto</field>
+            <field name="blockchain">Ethereum</field>
+        </record>
+    </data>
+</odoo>
