@@ -185,14 +185,14 @@ class CryptoInvestmentXpub(models.Model):
 
                 # Derive receive addresses (first 20 or up to gap limit)
                 receive_count = min(record.max_derivation_count, record.gap_limit, 20)
-                receive_addresses = self.env['crypto.bip32.utils'].derive_addresses_batch(
+                receive_addresses = self.env['crypto.investment.bip32.utils'].derive_addresses_batch(
                     record.xpub, start_index=0, count=receive_count,
                     change=False, address_type=address_type
                 )
 
                 # Derive change addresses (first 20 or up to gap limit)
                 change_count = min(record.max_derivation_count, record.gap_limit, 20)
-                change_addresses = self.env['crypto.bip32.utils'].derive_addresses_batch(
+                change_addresses = self.env['crypto.investment.bip32.utils'].derive_addresses_batch(
                     record.xpub, start_index=0, count=change_count,
                     change=True, address_type=address_type
                 )
@@ -313,7 +313,7 @@ class CryptoInvestmentXpub(models.Model):
 
             # Scan receive addresses
             start_receive = self.last_scanned_receive_index + 1
-            receive_addresses = self.env['crypto.bip32.utils'].derive_addresses_batch(
+            receive_addresses = self.env['crypto.investment.bip32.utils'].derive_addresses_batch(
                 self.xpub, start_index=start_receive,
                 count=min(max_scan, self.max_derivation_count),
                 change=False, address_type=address_type
@@ -328,7 +328,7 @@ class CryptoInvestmentXpub(models.Model):
 
             # Scan change addresses (usually fewer, but still check)
             start_change = self.last_scanned_change_index + 1
-            change_addresses = self.env['crypto.bip32.utils'].derive_addresses_batch(
+            change_addresses = self.env['crypto.investment.bip32.utils'].derive_addresses_batch(
                 self.xpub, start_index=start_change,
                 count=min(max_scan // 2, self.max_derivation_count),
                 change=True, address_type=address_type
@@ -382,7 +382,7 @@ class CryptoInvestmentXpub(models.Model):
 
         if self.last_scanned_receive_index >= 0:
             address_type = self._get_address_type_from_path(self.derivation_path or "m")
-            receive_addresses = self.env['crypto.bip32.utils'].derive_addresses_batch(
+            receive_addresses = self.env['crypto.investment.bip32.utils'].derive_addresses_batch(
                 self.xpub, start_index=0,
                 count=self.last_scanned_receive_index + 1,
                 change=False, address_type=address_type
@@ -391,7 +391,7 @@ class CryptoInvestmentXpub(models.Model):
 
         if self.last_scanned_change_index >= 0:
             address_type = self._get_address_type_from_path(self.derivation_path or "m")
-            change_addresses = self.env['crypto.bip32.utils'].derive_addresses_batch(
+            change_addresses = self.env['crypto.investment.bip32.utils'].derive_addresses_batch(
                 self.xpub, start_index=0,
                 count=self.last_scanned_change_index + 1,
                 change=True, address_type=address_type

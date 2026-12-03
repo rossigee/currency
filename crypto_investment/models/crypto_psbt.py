@@ -340,7 +340,7 @@ class CryptoInvestmentPsbt(models.Model):
                 )
         if not addresses and xpub.xpub:
             try:
-                utils = self.env["crypto.bip32.utils"]
+                utils = self.env["crypto.investment.bip32.utils"]
                 addr_type = xpub._get_address_type_from_path(
                     xpub.derivation_path or "m"
                 )
@@ -541,7 +541,7 @@ class CryptoInvestmentPsbt(models.Model):
         xpub = self.xpub_id
         if not xpub or not xpub.xpub:
             raise UserError(_("Source XPUB is required to determine a change address."))
-        utils = self.env["crypto.bip32.utils"]
+        utils = self.env["crypto.investment.bip32.utils"]
         addr_type = xpub._get_address_type_from_path(xpub.derivation_path or "m")
         start = max(int(xpub.last_scanned_change_index or -1) + 1, 0)
         derived = utils.derive_addresses_batch(
@@ -656,7 +656,7 @@ class CryptoInvestmentPsbt(models.Model):
         if not address or not xpub or not xpub.xpub:
             return None, False
         # Search cached/derived addresses; limited range for safety.
-        utils = self.env["crypto.bip32.utils"]
+        utils = self.env["crypto.investment.bip32.utils"]
         addr_type = xpub._get_address_type_from_path(xpub.derivation_path or "m")
         limit = max(
             int(xpub.gap_limit or get_gap_limit(self.env)),

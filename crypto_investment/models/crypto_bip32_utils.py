@@ -151,10 +151,8 @@ def _bech32_encode(hrp, witver, witprog):
 
 
 class CryptoBip32Utils(models.AbstractModel):
-    # Extend the shared BIP32 model shipped by account_cryptocurrency_bitcoin
-    # instead of redefining it (two modules declaring the same _name silently
-    # shadow each other in the registry).
-    _inherit = 'crypto.bip32.utils'
+    _name = 'crypto.investment.bip32.utils'
+    _description = 'BIP32 Utility Functions for Crypto Assets'
 
     @api.model
     def _parse_xpub(self, xpub):

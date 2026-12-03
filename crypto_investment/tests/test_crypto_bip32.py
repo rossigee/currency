@@ -11,7 +11,7 @@ class TestCryptoBip32(TransactionCase):
 
     def setUp(self):
         super().setUp()
-        self.bip32 = self.env['crypto.bip32.utils']
+        self.bip32 = self.env['crypto.investment.bip32.utils']
 
     def test_derive_different_indices_different_addresses(self):
         a0 = self.bip32.derive_address_from_xpub(self.XPUB_TV1, 0, 0, address_type='p2pkh')['address']

@@ -407,10 +407,10 @@ class CryptoInvestmentHolding(models.Model):
         if not addresses:
             # derive a first window so we have something to match
             addr_type = self.xpub_id._get_address_type_from_path(self.xpub_id.derivation_path or 'm')
-            addresses = self.env['crypto.bip32.utils'].derive_addresses_batch(
+            addresses = self.env['crypto.investment.bip32.utils'].derive_addresses_batch(
                 self.xpub_id.xpub, 0, self.xpub_id.gap_limit or get_gap_limit(self.env), False, addr_type
             )
-            addresses += self.env['crypto.bip32.utils'].derive_addresses_batch(
+            addresses += self.env['crypto.investment.bip32.utils'].derive_addresses_batch(
                 self.xpub_id.xpub, 0, self.xpub_id.gap_limit or get_gap_limit(self.env), True, addr_type
             )
         addr_set = {a.get('address') for a in addresses if a.get('address')}

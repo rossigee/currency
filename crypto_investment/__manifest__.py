@@ -19,7 +19,6 @@
     - Integration with Odoo accounting for tax reporting
     ''',
     'depends': [
-        'account_cryptocurrency_bitcoin',
         'account',
         'base',
         'digest',
