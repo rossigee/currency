@@ -1,32 +1,19 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8" ?>
 <odoo>
-    <data>
-        <!-- Sample crypto assets -->
-        <record id="crypto_asset_btc" model="crypto.investment.asset">
-            <field name="name">Bitcoin</field>
-            <field name="symbol">BTC</field>
-            <field name="coin_id">bitcoin</field>
-            <field name="asset_type">crypto</field>
-            <field name="blockchain">Bitcoin</field>
-        </record>
+    <!-- Sample crypto assets -->
+    <record id="crypto_asset_btc" model="crypto.investment.asset">
+        <field name="name">Bitcoin</field>
+        <field name="symbol">BTC</field>
+        <field name="coin_id">bitcoin</field>
+        <field name="asset_type">crypto</field>
+        <field name="blockchain">Bitcoin</field>
+    </record>
 
-        <record id="crypto_asset_eth" model="crypto.investment.asset">
-            <field name="name">Ethereum</field>
-            <field name="symbol">ETH</field>
-            <field name="coin_id">ethereum</field>
-            <field name="asset_type">crypto</field>
-            <field name="blockchain">Ethereum</field>
-        </record>
-    </data>
-    <data noupdate="1">
-        <!-- Site-tunable defaults; edit in Settings > Technical > System Parameters -->
-        <record id="config_gap_limit" model="ir.config_parameter">
-            <field name="key">crypto.investment.gap_limit</field>
-            <field name="value">20</field>
-        </record>
-        <record id="config_max_derivation_count" model="ir.config_parameter">
-            <field name="key">crypto.investment.max_derivation_count</field>
-            <field name="value">50</field>
-        </record>
-    </data>
+    <record id="crypto_asset_eth" model="crypto.investment.asset">
+        <field name="name">Ethereum</field>
+        <field name="symbol">ETH</field>
+        <field name="coin_id">ethereum</field>
+        <field name="asset_type">crypto</field>
+        <field name="blockchain">Ethereum</field>
+    </record>
 </odoo>

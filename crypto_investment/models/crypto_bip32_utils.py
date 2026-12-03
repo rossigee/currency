@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """BIP32/BIP84/BIP49/BIP44/BIP86 helpers for XPUB derivation.
 
 Implements public child key derivation (CKDpub) and Bitcoin address encoding

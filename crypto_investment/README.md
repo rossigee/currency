@@ -1,29 +1,41 @@
 # Crypto Investment Tracking
 
-Comprehensive cryptocurrency portfolio management with XPUB monitoring, price feeds, and tax reporting integration.
+Comprehensive cryptocurrency portfolio management with XPUB monitoring, price feeds, and
+tax reporting integration.
 
 ## Overview
 
-The Crypto Investment Tracking module provides enterprise-grade cryptocurrency investment management directly within Odoo. Monitor multiple assets and addresses with automatic price feeds, real-time P&L calculations, and tax reporting integration for regulatory compliance.
+The Crypto Investment Tracking module provides enterprise-grade cryptocurrency
+investment management directly within Odoo. Monitor multiple assets and addresses with
+automatic price feeds, real-time P&L calculations, and tax reporting integration for
+regulatory compliance.
 
 ## Features
 
-- **XPUB Monitoring (in progress)**: Derive addresses from XPUBs and scan/sync on-chain activity (Bitcoin Core read-only integration preferred).
-- **Multi-Asset Models**: BTC-focused on-chain flow is currently most mature; other assets remain partial.
-- **Price/Valuation (optional)**: Price fields exist; reconciliation flows must not depend on fake fiat conversion.
-- **Transaction Import**: Bitcoin Core XPUB sync scaffold and Wallet of Satoshi import paths exist; idempotency/reorg handling is being hardened.
-- **Statement-Line Reconciliation**: Confirmed crypto txs can emit bank statement lines for BTC journal reconciliation (configurable).
-- **Security Boundaries**: No xprv/private keys in Odoo; use watch-only Core wallet and Vault/ExternalSecret namespaced SecretStore for RPC auth.
+- **XPUB Monitoring (in progress)**: Derive addresses from XPUBs and scan/sync on-chain
+  activity (Bitcoin Core read-only integration preferred).
+- **Multi-Asset Models**: BTC-focused on-chain flow is currently most mature; other
+  assets remain partial.
+- **Price/Valuation (optional)**: Price fields exist; reconciliation flows must not
+  depend on fake fiat conversion.
+- **Transaction Import**: Bitcoin Core XPUB sync scaffold and Wallet of Satoshi import
+  paths exist; idempotency/reorg handling is being hardened.
+- **Statement-Line Reconciliation**: Confirmed crypto txs can emit bank statement lines
+  for BTC journal reconciliation (configurable).
+- **Security Boundaries**: No xprv/private keys in Odoo; use watch-only Core wallet and
+  Vault/ExternalSecret namespaced SecretStore for RPC auth.
 - **P&L/Tax Reporting**: Not finalized (decision 4).
 
 ## Installation
 
 1. Install the module:
+
    ```bash
    odoo-bin -d database_name -i crypto_investment
    ```
 
 2. Grant appropriate permissions to users who should access crypto holdings:
+
    - Navigate to **Settings → Users → Security** and assign crypto investment groups
 
 3. Configure price feed sources (see Configuration section)
@@ -32,23 +44,31 @@ The Crypto Investment Tracking module provides enterprise-grade cryptocurrency i
 
 ### Bitcoin Core (read-only, preferred for XPUB/on-chain)
 
-Configure via `ir.config_parameter` or environment variables (secrets should come from Vault/ExternalSecret, never git):
+Configure via `ir.config_parameter` or environment variables (secrets should come from
+Vault/ExternalSecret, never git):
 
-- `crypto.bitcoin_core.url` / `BITCOIN_CORE_RPC_URL` - e.g. `http://bitcoin.bitcoin.svc:8332`
+- `crypto.bitcoin_core.url` / `BITCOIN_CORE_RPC_URL` - e.g.
+  `http://bitcoin.bitcoin.svc:8332`
 - `crypto.bitcoin_core.rpc_user` / `BITCOIN_CORE_RPC_USER`
 - `crypto.bitcoin_core.rpc_password` / `BITCOIN_CORE_RPC_PASSWORD`
-- `crypto.bitcoin_core.network` / `BITCOIN_CORE_NETWORK` - `main`, `test`, `signet`, `regtest`
-- `crypto.bitcoin_core.wallet` / `BITCOIN_CORE_WALLET` - watch-only wallet name (no private keys)
+- `crypto.bitcoin_core.network` / `BITCOIN_CORE_NETWORK` - `main`, `test`, `signet`,
+  `regtest`
+- `crypto.bitcoin_core.wallet` / `BITCOIN_CORE_WALLET` - watch-only wallet name (no
+  private keys)
 - `crypto.bitcoin_core.timeout` - RPC timeout seconds
 - `crypto.xpub_core.auto_create_statement_lines` - `True`/`False` (default `True`)
 - `crypto.xpub_core.statement_journal_code` - default `BTC`
 - `crypto.xpub_core.statement_journal_id` - explicit journal id override
 
 Security boundaries:
+
 - Odoo must not receive xprv/private keys or a full-admin Core cookie.
 - Use a dedicated watch-only descriptor wallet for XPUB imports.
-- Use namespaced SecretStore/ExternalSecret for RPC credentials; never ClusterSecretStore.
-- Event-driven sync: POST `/crypto/bitcoin/core/sync` with Bearer `auth.api.key`; optional `crypto_investment/scripts/bitcoin_zmq_watcher.py` subscribes ZMQ and triggers sync. 5-minute cron remains fallback.
+- Use namespaced SecretStore/ExternalSecret for RPC credentials; never
+  ClusterSecretStore.
+- Event-driven sync: POST `/crypto/bitcoin/core/sync` with Bearer `auth.api.key`;
+  optional `crypto_investment/scripts/bitcoin_zmq_watcher.py` subscribes ZMQ and
+  triggers sync. 5-minute cron remains fallback.
 
 ### API Keys & External Services
 
@@ -71,6 +91,7 @@ Configure these ir.config_parameters in **Settings → Technical → Parameters*
 
 1. Go to **Accounting → Crypto Investment → XPUB Monitors**
 2. Add new XPUB entry:
+
    - **XPUB String**: Extended public key (starts with `xpub`, `ypub`, `zpub`)
    - **Asset**: Select corresponding crypto asset
    - **Description**: Label for the key (e.g., "Hardware Wallet - Ledger")
@@ -95,6 +116,7 @@ Configure these ir.config_parameters in **Settings → Technical → Parameters*
 ### Monitor Portfolio
 
 **Dashboard View**:
+
 1. Go to **Accounting → Crypto Investment → Dashboard**
 2. View:
    - Total portfolio value in base currency
@@ -103,6 +125,7 @@ Configure these ir.config_parameters in **Settings → Technical → Parameters*
    - Holdings sorted by value
 
 **Holdings Detail**:
+
 1. Navigate to **Accounting → Crypto Investment → Holdings**
 2. For each asset, see:
    - Current balance and valuation
@@ -133,48 +156,58 @@ Transactions are auto-imported via cron job (runs hourly by default). To manuall
 ## Technical Details
 
 ### Dependencies
+
 - `account` - Core accounting module
 - `base` - Core Odoo
 - `digest` - For email digest summaries
 - `web` - UI framework
 
 ### External Python Dependencies
+
 - `requests` - HTTP library for API calls to exchanges and block explorers
 
 ### Data Models
 
 **crypto.asset** - Cryptocurrency definition (BTC, ETH, etc.)
+
 - Blockchain identity and decimals
 - Current/historical price feeds
 - Display and reporting configuration
 
 **crypto.xpub** - Extended public key for address derivation
+
 - XPUB string and BIP44 path
 - Active status and last sync timestamp
 - Derived addresses and their balances
 
 **crypto.holding** - Current position in a specific asset
+
 - Balance and valuation in base currency
 - Cost basis and realized gains
 - Links to GL accounts for accounting
 
 **crypto.transaction** - Individual transaction from blockchain
+
 - From/to addresses, amount, fee
 - Timestamp and blockchain confirmation
 - Linked account move for journal entry
 
 ### Cron Jobs
 
-- **XPUB Core Sync (5 min, fallback)**: `cron_sync_xpub_core_transactions` polls Bitcoin Core via read-only RPC; event-driven webhook/ZMQ watcher can trigger sync.
-- Legacy/disabled jobs may remain for manual compatibility; do not assume all README-listed jobs are active.
+- **XPUB Core Sync (5 min, fallback)**: `cron_sync_xpub_core_transactions` polls Bitcoin
+  Core via read-only RPC; event-driven webhook/ZMQ watcher can trigger sync.
+- Legacy/disabled jobs may remain for manual compatibility; do not assume all
+  README-listed jobs are active.
 
 ### API Integrations
 
 **Block Explorer APIs**:
+
 - BlockCypher (Bitcoin, Ethereum) - address and transaction queries
 - Etherscan (Ethereum) - ERC-20 token support
 
 **Price Feed APIs**:
+
 - CoinGecko (free tier available)
 - CoinMarketCap (requires API key)
 
@@ -201,34 +234,49 @@ Transactions are auto-imported via cron job (runs hourly by default). To manuall
 
 ## Testing
 
-Run module tests through the Odoo 17 module test runner / odoo-cash-management CI workflow. Tests currently cover selected XPUB derivation, Bitcoin Core adapter readiness/allowlist, and transaction statement-line behavior; e2e/regtest coverage is still expanding.
+Run module tests through the Odoo 17 module test runner / odoo-cash-management CI
+workflow. Tests currently cover selected XPUB derivation, Bitcoin Core adapter
+readiness/allowlist, and transaction statement-line behavior; e2e/regtest coverage is
+still expanding.
 
 ## Reconciliation vs P&L (current status)
 
 - Current focus: BTC journal reconciliation and statement-line correctness (decision 4).
-- Mempool txs are draft, 1 confirmation creates confirmed state, conflicted/reorg-missing txs are cancelled/flagged; statement lines are not auto-removed.
-- P&L/tax lots are **not yet finalized**. Before enabling P&L: define cost basis source, internal transfer classification, fee treatment, confirmation policy, FIFO/avg/LIFO selection, and unknown-cost handling. Do not treat transfer_in as taxable acquisition by default.
+- Mempool txs are draft, 1 confirmation creates confirmed state,
+  conflicted/reorg-missing txs are cancelled/flagged; statement lines are not
+  auto-removed.
+- P&L/tax lots are **not yet finalized**. Before enabling P&L: define cost basis source,
+  internal transfer classification, fee treatment, confirmation policy, FIFO/avg/LIFO
+  selection, and unknown-cost handling. Do not treat transfer_in as taxable acquisition
+  by default.
 
 ## Known Limitations
 
-- XPUB derivation supports core single-sig paths; multisig is partial. Taproot/BIP86 is explicitly fail-closed until bech32m/taptweak implementation is complete and Core-validated (decision 6).
-- Bitcoin Core integration is read-only and requires watch-only wallet/descriptors; no xprv/admin cookie to Odoo.
-- Price feeds/valuation are optional; reconciliation does not rely on fake fiat conversion.
+- XPUB derivation supports core single-sig paths; multisig is partial. Taproot/BIP86 is
+  explicitly fail-closed until bech32m/taptweak implementation is complete and
+  Core-validated (decision 6).
+- Bitcoin Core integration is read-only and requires watch-only wallet/descriptors; no
+  xprv/admin cookie to Odoo.
+- Price feeds/valuation are optional; reconciliation does not rely on fake fiat
+  conversion.
 - Tax lot selection/FIFO/LIFO/weighted-average remain follow-up work (decision 4).
 
 ## Troubleshooting
 
 **No addresses detected for XPUB**:
+
 - Verify XPUB format (should start with xpub/ypub/zpub)
 - Check BIP44 derivation path (default is m/0/0)
 - Ensure blockchain API key is valid
 
 **Stale prices in dashboard**:
+
 - Check price feed cron is active: **Settings → Automation → Scheduled Actions**
 - Verify API key has sufficient quota
 - Check for API rate-limiting errors in logs
 
 **Missing accounting entries**:
+
 - Ensure GL accounts are linked in holding configuration
 - Check that posting user has permission to create journal entries
 - Review logs for blockchain sync errors
@@ -242,6 +290,7 @@ Run module tests through the Odoo 17 module test runner / odoo-cash-management C
 ## Changelog
 
 ### 17.0.1.0.0
+
 - Initial release
 - XPUB-based address monitoring
 - Multi-asset portfolio management

@@ -1,21 +1,20 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8" ?>
 <odoo>
-    <data>
         <!-- PSBT -->
         <record id="crypto_psbt_tree" model="ir.ui.view">
             <field name="name">crypto.investment.psbt.tree</field>
             <field name="model">crypto.investment.psbt</field>
             <field name="arch" type="xml">
                 <tree>
-                    <field name="name"/>
-                    <field name="create_date"/>
-                    <field name="xpub_id"/>
-                    <field name="destination_address"/>
-                    <field name="amount"/>
-                    <field name="currency_id"/>
-                    <field name="amount_btc"/>
-                    <field name="state"/>
-                    <field name="schedule_id"/>
+                    <field name="name" />
+                    <field name="create_date" />
+                    <field name="xpub_id" />
+                    <field name="destination_address" />
+                    <field name="amount" />
+                    <field name="currency_id" />
+                    <field name="amount_btc" />
+                    <field name="state" />
+                    <field name="schedule_id" />
                 </tree>
             </field>
         </record>
@@ -26,50 +25,89 @@
             <field name="arch" type="xml">
                 <form string="Bitcoin PSBT">
                     <header>
-                        <button name="action_generate_psbt" type="object" string="Generate PSBT"
-                                class="btn-primary" invisible="state == 'cancelled'"/>
-                        <button name="action_mark_signed" type="object" string="Mark Signed"
-                                invisible="state != 'generated'"/>
-                        <button name="action_reset_draft" type="object" string="Reset to Draft"
-                                invisible="state == 'draft'"/>
-                        <button name="action_cancel" type="object" string="Cancel"
-                                invisible="state == 'cancelled'"/>
-                        <field name="state" widget="statusbar" statusbar_visible="draft,generated,signed"/>
+                        <button
+                        name="action_generate_psbt"
+                        type="object"
+                        string="Generate PSBT"
+                        class="btn-primary"
+                        invisible="state == 'cancelled'"
+                    />
+                        <button
+                        name="action_mark_signed"
+                        type="object"
+                        string="Mark Signed"
+                        invisible="state != 'generated'"
+                    />
+                        <button
+                        name="action_reset_draft"
+                        type="object"
+                        string="Reset to Draft"
+                        invisible="state == 'draft'"
+                    />
+                        <button
+                        name="action_cancel"
+                        type="object"
+                        string="Cancel"
+                        invisible="state == 'cancelled'"
+                    />
+                        <field
+                        name="state"
+                        widget="statusbar"
+                        statusbar_visible="draft,generated,signed"
+                    />
                     </header>
                     <sheet>
                         <group>
                             <group>
-                                <field name="name" readonly="1"/>
-                                <field name="company_id" groups="base.group_multi_company"/>
-                                <field name="xpub_id"/>
-                                <field name="holding_id"/>
-                                <field name="schedule_id" readonly="1" invisible="not schedule_id"/>
+                                <field name="name" readonly="1" />
+                                <field
+                                name="company_id"
+                                groups="base.group_multi_company"
+                            />
+                                <field name="xpub_id" />
+                                <field name="holding_id" />
+                                <field
+                                name="schedule_id"
+                                readonly="1"
+                                invisible="not schedule_id"
+                            />
                             </group>
                             <group>
-                                <field name="destination_address"/>
-                                <field name="amount"/>
-                                <field name="currency_id"/>
-                                <field name="amount_btc" readonly="1"/>
-                                <field name="fee_rate_sat_vb"/>
-                                <field name="subtract_fee_from_amount"/>
+                                <field name="destination_address" />
+                                <field name="amount" />
+                                <field name="currency_id" />
+                                <field name="amount_btc" readonly="1" />
+                                <field name="fee_rate_sat_vb" />
+                                <field name="subtract_fee_from_amount" />
                             </group>
                         </group>
-                        <group string="Generated PSBT" invisible="state == 'draft' and not psbt_base64 and not generation_error">
-                            <field name="generated_at" readonly="1"/>
-                            <field name="generated_by" readonly="1"/>
-                            <field name="tx_fee_btc" readonly="1"/>
-                            <field name="change_position" readonly="1"/>
-                            <field name="psbt_filename" invisible="1"/>
-                            <field name="psbt_file" filename="psbt_filename" readonly="1"/>
-                            <field name="psbt_base64" readonly="1" widget="text"/>
-                            <field name="generation_error" readonly="1" invisible="not generation_error"/>
+                        <group
+                        string="Generated PSBT"
+                        invisible="state == 'draft' and not psbt_base64 and not generation_error"
+                    >
+                            <field name="generated_at" readonly="1" />
+                            <field name="generated_by" readonly="1" />
+                            <field name="tx_fee_btc" readonly="1" />
+                            <field name="change_position" readonly="1" />
+                            <field name="psbt_filename" invisible="1" />
+                            <field
+                            name="psbt_file"
+                            filename="psbt_filename"
+                            readonly="1"
+                        />
+                            <field name="psbt_base64" readonly="1" widget="text" />
+                            <field
+                            name="generation_error"
+                            readonly="1"
+                            invisible="not generation_error"
+                        />
                         </group>
                         <notebook>
                             <page string="Decoded PSBT" invisible="not psbt_decoded">
-                                <field name="psbt_decoded" readonly="1" widget="text"/>
+                                <field name="psbt_decoded" readonly="1" widget="text" />
                             </page>
                             <page string="Notes">
-                                <field name="note"/>
+                                <field name="note" />
                             </page>
                         </notebook>
                     </sheet>
@@ -82,17 +120,41 @@
             <field name="model">crypto.investment.psbt</field>
             <field name="arch" type="xml">
                 <search>
-                    <field name="name"/>
-                    <field name="xpub_id"/>
-                    <field name="destination_address"/>
-                    <field name="schedule_id"/>
-                    <filter name="draft" string="Draft" domain="[('state','=','draft')]"/>
-                    <filter name="generated" string="Generated" domain="[('state','=','generated')]"/>
-                    <filter name="signed" string="Signed" domain="[('state','=','signed')]"/>
+                    <field name="name" />
+                    <field name="xpub_id" />
+                    <field name="destination_address" />
+                    <field name="schedule_id" />
+                    <filter
+                    name="draft"
+                    string="Draft"
+                    domain="[('state','=','draft')]"
+                />
+                    <filter
+                    name="generated"
+                    string="Generated"
+                    domain="[('state','=','generated')]"
+                />
+                    <filter
+                    name="signed"
+                    string="Signed"
+                    domain="[('state','=','signed')]"
+                />
                     <group expand="0" string="Group By">
-                        <filter name="group_state" string="Status" context="{'group_by':'state'}"/>
-                        <filter name="group_xpub" string="Source XPUB" context="{'group_by':'xpub_id'}"/>
-                        <filter name="group_schedule" string="Schedule" context="{'group_by':'schedule_id'}"/>
+                        <filter
+                        name="group_state"
+                        string="Status"
+                        context="{'group_by':'state'}"
+                    />
+                        <filter
+                        name="group_xpub"
+                        string="Source XPUB"
+                        context="{'group_by':'xpub_id'}"
+                    />
+                        <filter
+                        name="group_schedule"
+                        string="Schedule"
+                        context="{'group_by':'schedule_id'}"
+                    />
                     </group>
                 </search>
             </field>
@@ -102,7 +164,7 @@
             <field name="name">PSBTs</field>
             <field name="res_model">crypto.investment.psbt</field>
             <field name="view_mode">tree,form</field>
-            <field name="search_view_id" ref="crypto_psbt_search"/>
+            <field name="search_view_id" ref="crypto_psbt_search" />
         </record>
 
         <!-- Schedules -->
@@ -111,16 +173,16 @@
             <field name="model">crypto.investment.psbt.schedule</field>
             <field name="arch" type="xml">
                 <tree>
-                    <field name="name"/>
-                    <field name="active"/>
-                    <field name="xpub_id"/>
-                    <field name="destination_address"/>
-                    <field name="amount"/>
-                    <field name="currency_id"/>
-                    <field name="day_of_month"/>
-                    <field name="next_run"/>
-                    <field name="last_run"/>
-                    <field name="last_psbt_id"/>
+                    <field name="name" />
+                    <field name="active" />
+                    <field name="xpub_id" />
+                    <field name="destination_address" />
+                    <field name="amount" />
+                    <field name="currency_id" />
+                    <field name="day_of_month" />
+                    <field name="next_run" />
+                    <field name="last_run" />
+                    <field name="last_psbt_id" />
                 </tree>
             </field>
         </record>
@@ -133,26 +195,29 @@
                     <sheet>
                         <group>
                             <group>
-                                <field name="name"/>
-                                <field name="active"/>
-                                <field name="company_id" groups="base.group_multi_company"/>
-                                <field name="xpub_id"/>
-                                <field name="holding_id"/>
+                                <field name="name" />
+                                <field name="active" />
+                                <field
+                                name="company_id"
+                                groups="base.group_multi_company"
+                            />
+                                <field name="xpub_id" />
+                                <field name="holding_id" />
                             </group>
                             <group>
-                                <field name="destination_address"/>
-                                <field name="amount"/>
-                                <field name="currency_id"/>
-                                <field name="day_of_month"/>
-                                <field name="fee_rate_sat_vb"/>
-                                <field name="subtract_fee_from_amount"/>
-                                <field name="next_run"/>
-                                <field name="last_run" readonly="1"/>
-                                <field name="last_psbt_id" readonly="1"/>
+                                <field name="destination_address" />
+                                <field name="amount" />
+                                <field name="currency_id" />
+                                <field name="day_of_month" />
+                                <field name="fee_rate_sat_vb" />
+                                <field name="subtract_fee_from_amount" />
+                                <field name="next_run" />
+                                <field name="last_run" readonly="1" />
+                                <field name="last_psbt_id" readonly="1" />
                             </group>
                         </group>
                         <group string="Notes">
-                            <field name="note" nolabel="1"/>
+                            <field name="note" nolabel="1" />
                         </group>
                     </sheet>
                 </form>
@@ -164,5 +229,4 @@
             <field name="res_model">crypto.investment.psbt.schedule</field>
             <field name="view_mode">tree,form</field>
         </record>
-    </data>
-</odoo>
+    </odoo>

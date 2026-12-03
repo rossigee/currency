@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 from odoo import fields, models, api
 from odoo.exceptions import ValidationError, AccessError
 from .crypto_config import get_gap_limit, get_max_derivation_count

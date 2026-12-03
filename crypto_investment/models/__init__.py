@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 from . import crypto_config
 from . import crypto_asset
 from . import crypto_holding

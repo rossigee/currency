@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 from . import test_crypto_asset
 from . import test_crypto_bip32
 from . import test_crypto_config

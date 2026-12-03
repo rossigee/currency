@@ -1,18 +1,22 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8" ?>
 <odoo>
-    <data>
         <!-- Crypto XPUB Views -->
         <record id="crypto_xpub_tree" model="ir.ui.view">
             <field name="name">crypto.investment.xpub.tree</field>
             <field name="model">crypto.investment.xpub</field>
             <field name="arch" type="xml">
                 <tree>
-                    <field name="name"/>
-                    <field name="asset_type"/>
-                    <field name="key_type"/>
-                    <field name="xpub" string="XPUB (truncated)" widget="text" width="200"/>
-                    <field name="holding_id"/>
-                    <field name="owner_id"/>
+                    <field name="name" />
+                    <field name="asset_type" />
+                    <field name="key_type" />
+                    <field
+                    name="xpub"
+                    string="XPUB (truncated)"
+                    widget="text"
+                    width="200"
+                />
+                    <field name="holding_id" />
+                    <field name="owner_id" />
                 </tree>
             </field>
         </record>
@@ -24,37 +28,42 @@
                 <form>
                     <sheet>
                         <div class="oe_title">
-                            <h1><field name="name"/></h1>
+                            <h1><field name="name" /></h1>
                         </div>
                         <group>
                             <group>
-                                <field name="asset_type"/>
-                                <field name="key_type"/>
-                                <field name="derivation_path"/>
-                                <field name="account_index"/>
+                                <field name="asset_type" />
+                                <field name="key_type" />
+                                <field name="derivation_path" />
+                                <field name="account_index" />
                             </group>
                             <group>
-                                <field name="holding_id"/>
-                                <field name="owner_id"/>
-                                <field name="notes"/>
+                                <field name="holding_id" />
+                                <field name="owner_id" />
+                                <field name="notes" />
                             </group>
                         </group>
                         <group string="XPUB Details">
-                            <field name="xpub" widget="text" style="font-family: monospace; font-size: 12px;" groups="account.group_account_manager"/>
-                            <field name="vault_status"/>
+                            <field
+                            name="xpub"
+                            widget="text"
+                            style="font-family: monospace; font-size: 12px;"
+                            groups="account.group_account_manager"
+                        />
+                            <field name="vault_status" />
                         </group>
                         <group string="Derived Information">
-                            <field name="xpub_version"/>
-                            <field name="xpub_depth"/>
-                            <field name="fingerprint"/>
-                            <field name="master_fingerprint"/>
+                            <field name="xpub_version" />
+                            <field name="xpub_depth" />
+                            <field name="fingerprint" />
+                            <field name="master_fingerprint" />
                         </group>
                         <notebook>
                             <page name="receive_addresses" string="Receive Addresses">
-                                <field name="derived_receive_addresses" readonly="1"/>
+                                <field name="derived_receive_addresses" readonly="1" />
                             </page>
                             <page name="change_addresses" string="Change Addresses">
-                                <field name="derived_change_addresses" readonly="1"/>
+                                <field name="derived_change_addresses" readonly="1" />
                             </page>
                         </notebook>
                     </sheet>
@@ -67,8 +76,10 @@
             <field name="name">XPUB Management</field>
             <field name="res_model">crypto.investment.xpub</field>
             <field name="view_mode">tree,form</field>
-            <field name="groups_id" eval="[(4, ref('account.group_account_manager'))]"/>
+            <field
+            name="groups_id"
+            eval="[(4, ref('account.group_account_manager'))]"
+        />
             <field name="help">Manage XPUB keys for automatic address monitoring</field>
         </record>
-    </data>
-</odoo>
+    </odoo>

@@ -1,54 +1,66 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8" ?>
 <odoo>
-    <data>
         <!-- Top-level menu -->
-        <menuitem id="menu_crypto_investment_root"
-                  name="Crypto Investment"
-                  sequence="20"
-                  groups="account.group_account_readonly"/>
+        <menuitem
+        id="menu_crypto_investment_root"
+        name="Crypto Investment"
+        sequence="20"
+        groups="account.group_account_readonly"
+    />
 
         <!-- Assets menu -->
-        <menuitem id="menu_crypto_assets"
-                  name="Assets"
-                  parent="menu_crypto_investment_root"
-                  sequence="10"
-                  action="action_crypto_assets"/>
+        <menuitem
+        id="menu_crypto_assets"
+        name="Assets"
+        parent="menu_crypto_investment_root"
+        sequence="10"
+        action="action_crypto_assets"
+    />
 
         <!-- Holdings menu -->
-        <menuitem id="menu_crypto_holdings"
-                  name="Holdings"
-                  parent="menu_crypto_investment_root"
-                  sequence="20"
-                  action="action_crypto_holdings"/>
+        <menuitem
+        id="menu_crypto_holdings"
+        name="Holdings"
+        parent="menu_crypto_investment_root"
+        sequence="20"
+        action="action_crypto_holdings"
+    />
 
         <!-- Transactions menu -->
-        <menuitem id="menu_crypto_transactions"
-                  name="Transactions"
-                  parent="menu_crypto_investment_root"
-                  sequence="30"
-                  action="action_crypto_transactions"/>
+        <menuitem
+        id="menu_crypto_transactions"
+        name="Transactions"
+        parent="menu_crypto_investment_root"
+        sequence="30"
+        action="action_crypto_transactions"
+    />
 
         <!-- XPUBs menu (admin only) -->
-        <menuitem id="menu_crypto_xpubs"
-                  name="XPUB Management"
-                  parent="menu_crypto_investment_root"
-                  sequence="40"
-                  action="action_crypto_xpubs"
-                  groups="account.group_account_manager"/>
+        <menuitem
+        id="menu_crypto_xpubs"
+        name="XPUB Management"
+        parent="menu_crypto_investment_root"
+        sequence="40"
+        action="action_crypto_xpubs"
+        groups="account.group_account_manager"
+    />
 
         <!-- PSBT menus (admin only) -->
-        <menuitem id="menu_crypto_psbts"
-                  name="PSBTs"
-                  parent="menu_crypto_investment_root"
-                  sequence="50"
-                  action="action_crypto_psbts"
-                  groups="account.group_account_manager"/>
+        <menuitem
+        id="menu_crypto_psbts"
+        name="PSBTs"
+        parent="menu_crypto_investment_root"
+        sequence="50"
+        action="action_crypto_psbts"
+        groups="account.group_account_manager"
+    />
 
-        <menuitem id="menu_crypto_psbt_schedules"
-                  name="PSBT Schedules"
-                  parent="menu_crypto_investment_root"
-                  sequence="60"
-                  action="action_crypto_psbt_schedules"
-                  groups="account.group_account_manager"/>
-    </data>
-</odoo>
+        <menuitem
+        id="menu_crypto_psbt_schedules"
+        name="PSBT Schedules"
+        parent="menu_crypto_investment_root"
+        sequence="60"
+        action="action_crypto_psbt_schedules"
+        groups="account.group_account_manager"
+    />
+    </odoo>

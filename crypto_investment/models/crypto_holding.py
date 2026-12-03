@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 from datetime import datetime, timezone
 
 from odoo import fields, models, api
@@ -342,7 +341,7 @@ class CryptoInvestmentHolding(models.Model):
             self.ensure_one()
             # Create an internal note/message
             body = f"Crypto holding {self.name} has P&L change of {pnl_percentage:.2f}%. Current value: ${self.current_value:.2f}, Cost basis: ${self.cost_basis:.2f}"
-            
+
             # Post to owner's chatter if owner exists
             if self.owner_id and self.owner_id.user_ids:
                 for user in self.owner_id.user_ids:

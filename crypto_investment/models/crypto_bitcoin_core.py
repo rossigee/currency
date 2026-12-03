@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Read-only Bitcoin Core RPC adapter.
 
 This adapter is intentionally restricted to a small allowlist of RPC methods

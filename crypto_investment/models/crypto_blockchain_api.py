@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 from odoo import models, api
 from odoo.exceptions import ValidationError
 import os
@@ -12,7 +11,7 @@ _logger = logging.getLogger(__name__)
 
 def _address_to_scripthash(address):
     """Convert a BTC address to a script hash for Electrum protocol.
-    
+
     The script hash is SHA256 of the scriptPubKey, reversed.
     """
     # Determine script type from address format
@@ -39,7 +38,7 @@ def _address_to_scripthash(address):
     else:
         # Unknown format - return None
         return None
-    
+
     return hashlib.sha256(script).digest()[::-1].hex()
 
 
@@ -88,11 +87,11 @@ class CryptoBlockchainAPI(models.AbstractModel):
     def _electrum_call(self, method, params=None):
         """Make a JSON-RPC call to Electrum server via TCP socket."""
         import socket
-        
+
         url = self._get_electrum_url()
         if not url:
             return None
-        
+
         # Parse URL (expect tcp://host:port or just host:port)
         if url.startswith('tcp://'):
             url = url[6:]
@@ -100,14 +99,14 @@ class CryptoBlockchainAPI(models.AbstractModel):
             url = url[7:]
         elif url.startswith('https://'):
             url = url[8:]
-        
+
         if ':' in url:
             host, port = url.rsplit(':', 1)
             port = int(port)
         else:
             host = url
             port = 50001
-        
+
         try:
             payload = {
                 'jsonrpc': '2.0',
@@ -117,12 +116,12 @@ class CryptoBlockchainAPI(models.AbstractModel):
             }
             # Electrum uses newline-delimited JSON over TCP
             message = json.dumps(payload) + '\n'
-            
+
             sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
             sock.settimeout(10)
             sock.connect((host, port))
             sock.sendall(message.encode())
-            
+
             # Read response
             response_data = b''
             while True:
@@ -133,7 +132,7 @@ class CryptoBlockchainAPI(models.AbstractModel):
                 if b'\n' in response_data:
                     break
             sock.close()
-            
+
             response_text = response_data.decode().strip()
             data = json.loads(response_text)
             return data.get('result')
@@ -145,21 +144,21 @@ class CryptoBlockchainAPI(models.AbstractModel):
     def get_btc_balance(self, address):
         """Get BTC balance - uses Electrum if configured, else BlockCypher"""
         electrum_url = self._get_electrum_url()
-        
+
         if electrum_url:
             # Use Electrum protocol
             scripthash = _address_to_scripthash(address)
             if not scripthash:
                 _logger.warning(f"Cannot convert address {address} to scripthash")
                 return {'success': False, 'error': 'Invalid address format'}
-            
+
             result = self._electrum_call('blockchain.scripthash.get_balance', [scripthash])
             if result is None:
                 return {'success': False, 'error': 'Electrum call failed'}
-            
+
             confirmed = result.get('confirmed', 0)
             unconfirmed = result.get('unconfirmed', 0)
-            
+
             return {
                 'balance': (confirmed + unconfirmed) / 100000000,
                 'confirmed_balance': confirmed / 100000000,
@@ -169,7 +168,7 @@ class CryptoBlockchainAPI(models.AbstractModel):
                 'tx_count': 0,
                 'success': True
             }
-        
+
         # Fall back to BlockCypher
         try:
             url = f"https://api.blockcypher.com/v1/btc/main/addrs/{address}/balance"
@@ -196,26 +195,26 @@ class CryptoBlockchainAPI(models.AbstractModel):
     def get_btc_transactions(self, address, limit=50):
         """Get recent BTC transactions - uses Electrum if configured, else BlockCypher"""
         electrum_url = self._get_electrum_url()
-        
+
         if electrum_url:
             # Use Electrum protocol
             scripthash = _address_to_scripthash(address)
             if not scripthash:
                 _logger.warning(f"Cannot convert address {address} to scripthash")
                 return {'success': False, 'error': 'Invalid address format'}
-            
+
             result = self._electrum_call('blockchain.scripthash.get_history', [scripthash])
             if result is None:
                 return {'success': False, 'error': 'Electrum call failed'}
-            
+
             transactions = []
             for tx in result[:limit]:
                 tx_hash = tx.get('tx_hash')
                 height = tx.get('height', 0)
-                
+
                 # Get transaction details
                 tx_details = self._electrum_call('blockchain.transaction.get', [tx_hash])
-                
+
                 transaction = {
                     'tx_hash': tx_hash,
                     'timestamp': height,  # Use height as proxy for sorting
@@ -225,14 +224,14 @@ class CryptoBlockchainAPI(models.AbstractModel):
                     'outputs': [],
                     'height': height,
                 }
-                
+
                 if tx_details:
                     transaction['hex'] = tx_details
-                
+
                 transactions.append(transaction)
-            
+
             return {'success': True, 'transactions': transactions}
-        
+
         # Fall back to BlockCypher
         try:
             url = f"https://api.blockcypher.com/v1/btc/main/addrs/{address}/full"

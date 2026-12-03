@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 from datetime import datetime, timedelta
 
 from odoo.tests.common import TransactionCase
@@ -268,9 +267,9 @@ class TestCryptoHolding(TransactionCase):
                     'confirmed': 100000000,  # 1 BTC in satoshis
                     'unconfirmed': 0,
                 }
-                
+
                 result = self.env['crypto.blockchain.api'].get_btc_balance('1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa')
-                
+
                 self.assertTrue(result['success'])
                 self.assertEqual(result['balance'], 1.0)
                 self.assertEqual(result['confirmed_balance'], 1.0)
@@ -284,9 +283,9 @@ class TestCryptoHolding(TransactionCase):
                     {'tx_hash': 'abc123', 'height': 800000},
                     {'tx_hash': 'def456', 'height': 801000},
                 ]
-                
+
                 result = self.env['crypto.blockchain.api'].get_btc_transactions('1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa')
-                
+
                 self.assertTrue(result['success'])
                 self.assertEqual(len(result['transactions']), 2)
 
@@ -305,9 +304,9 @@ class TestCryptoHolding(TransactionCase):
                 }
                 mock_response.raise_for_status = MagicMock()
                 mock_get.return_value = mock_response
-                
+
                 result = self.env['crypto.blockchain.api'].get_btc_balance('1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa')
-                
+
                 self.assertTrue(result['success'])
                 self.assertEqual(result['balance'], 0.5)
 

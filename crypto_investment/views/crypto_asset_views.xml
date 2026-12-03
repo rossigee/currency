@@ -1,19 +1,18 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8" ?>
 <odoo>
-    <data>
         <!-- Crypto Asset Views -->
         <record id="crypto_asset_tree" model="ir.ui.view">
             <field name="name">crypto.investment.asset.tree</field>
             <field name="model">crypto.investment.asset</field>
             <field name="arch" type="xml">
                 <tree>
-                    <field name="name"/>
-                    <field name="symbol"/>
-                    <field name="asset_type"/>
-                    <field name="blockchain"/>
-                    <field name="current_price"/>
-                    <field name="total_holdings"/>
-                    <field name="total_value"/>
+                    <field name="name" />
+                    <field name="symbol" />
+                    <field name="asset_type" />
+                    <field name="blockchain" />
+                    <field name="current_price" />
+                    <field name="total_holdings" />
+                    <field name="total_value" />
                 </tree>
             </field>
         </record>
@@ -25,40 +24,40 @@
                 <form>
                     <sheet>
                         <div class="oe_title">
-                            <h1><field name="name"/></h1>
+                            <h1><field name="name" /></h1>
                         </div>
                         <group>
                             <group>
-                                <field name="symbol"/>
-                                <field name="coin_id"/>
-                                <field name="asset_type"/>
-                                <field name="blockchain"/>
+                                <field name="symbol" />
+                                <field name="coin_id" />
+                                <field name="asset_type" />
+                                <field name="blockchain" />
                             </group>
                             <group>
-                                <field name="current_price"/>
-                                <field name="market_cap"/>
-                                <field name="last_price_update"/>
+                                <field name="current_price" />
+                                <field name="market_cap" />
+                                <field name="last_price_update" />
                             </group>
                         </group>
                         <notebook>
                             <page name="holdings" string="Holdings">
                                 <field name="holding_ids" readonly="1">
                                     <tree>
-                                        <field name="name"/>
-                                        <field name="quantity"/>
-                                        <field name="current_value"/>
-                                        <field name="location"/>
+                                        <field name="name" />
+                                        <field name="quantity" />
+                                        <field name="current_value" />
+                                        <field name="location" />
                                     </tree>
                                 </field>
                             </page>
                             <page name="transactions" string="Transactions">
                                 <field name="transaction_ids" readonly="1">
                                     <tree>
-                                        <field name="timestamp"/>
-                                        <field name="transaction_type"/>
-                                        <field name="quantity"/>
-                                        <field name="price"/>
-                                        <field name="total_value"/>
+                                        <field name="timestamp" />
+                                        <field name="transaction_type" />
+                                        <field name="quantity" />
+                                        <field name="price" />
+                                        <field name="total_value" />
                                     </tree>
                                 </field>
                             </page>
@@ -75,5 +74,4 @@
             <field name="view_mode">tree,form</field>
             <field name="help">Manage your cryptocurrency assets</field>
         </record>
-    </data>
-</odoo>
+    </odoo>

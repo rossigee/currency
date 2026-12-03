@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Data-driven defaults for :mod:`crypto_investment`.
 
 Anything site-specific lives in ``ir.config_parameter`` so deployments do not

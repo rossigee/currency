@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """PSBT generation for watch-only Bitcoin Core wallets.
 
 Creates unsigned PSBTs for external signing. This module never signs or

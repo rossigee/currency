@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 from odoo.addons.crypto_investment.models.crypto_config import (
     get_gap_limit,
     get_max_derivation_count,
