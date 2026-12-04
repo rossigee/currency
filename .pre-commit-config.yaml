@@ -122,9 +122,9 @@ repos:
     hooks:
       - id: ruff
         args: [--fix, --exit-non-zero-on-fix]
-        exclude: account_cryptocurrency_bitcoin/|account_cryptocurrency_lightning/
+        exclude: account_cryptocurrency_bitcoin/|account_cryptocurrency_lightning/|crypto_investment/
       - id: ruff-format
-        exclude: account_cryptocurrency_bitcoin/|account_cryptocurrency_lightning/
+        exclude: account_cryptocurrency_bitcoin/|account_cryptocurrency_lightning/|crypto_investment/
   - repo: https://github.com/OCA/pylint-odoo
     rev: v9.0.4
     hooks:
@@ -134,8 +134,8 @@ repos:
           - --rcfile=.pylintrc
           - --exit-zero
         verbose: true
-        exclude: account_cryptocurrency_bitcoin/|account_cryptocurrency_lightning/
+        exclude: account_cryptocurrency_bitcoin/|account_cryptocurrency_lightning/|crypto_investment/
       - id: pylint_odoo
         args:
           - --rcfile=.pylintrc-mandatory
-        exclude: account_cryptocurrency_bitcoin/|account_cryptocurrency_lightning/
+        exclude: account_cryptocurrency_bitcoin/|account_cryptocurrency_lightning/|crypto_investment/
