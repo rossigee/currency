@@ -6,7 +6,10 @@
             <field name="inherit_id" ref="base.view_partner_form" />
             <field name="arch" type="xml">
                 <notebook position="inside">
-                    <page string="Lightning">
+                    <page
+                    string="Lightning"
+                    groups="account_cryptocurrency_lightning.group_lightning_user"
+                >
                         <separator string="Lightning Addresses" />
                         <field name="lightning_address_ids">
                             <tree>
