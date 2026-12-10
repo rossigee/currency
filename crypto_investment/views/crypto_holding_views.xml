@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+        <!-- Crypto Holding Views -->
+        <record id="crypto_holding_tree" model="ir.ui.view">
+            <field name="name">crypto.investment.holding.tree</field>
+            <field name="model">crypto.investment.holding</field>
+            <field name="arch" type="xml">
+                <list>
+                    <field name="name" />
+                    <field name="asset_id" />
+                    <field name="holding_type" />
+                    <field name="quantity" />
+                    <field name="current_value" />
+                    <field name="location" />
+                    <field name="unrealized_pnl" />
+                    <field name="pnl_percentage" />
+                </list>
+            </field>
+        </record>
+
+        <record id="crypto_holding_form" model="ir.ui.view">
+            <field name="name">crypto.investment.holding.form</field>
+            <field name="model">crypto.investment.holding</field>
+            <field name="arch" type="xml">
+                <form>
+                    <sheet>
+                        <div class="oe_title">
+                            <h1><field name="name" /></h1>
+                        </div>
+                        <group>
+                            <group>
+                                <field name="asset_id" />
+                                <field name="holding_type" />
+                                <field name="location" />
+                                <field name="wallet_address" />
+                            </group>
+                            <group>
+                                <field name="quantity" />
+                                <field name="cost_basis" />
+                                <field name="current_value" />
+                                <field name="unrealized_pnl" />
+                                <field name="pnl_percentage" />
+                            </group>
+                        </group>
+                        <group string="XPUB Monitoring">
+                            <field name="xpub_id" />
+                        </group>
+                        <field name="notes" />
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <!-- Dashboard/Kanban view -->
+        <record id="crypto_holding_kanban" model="ir.ui.view">
+            <field name="name">crypto.investment.holding.kanban</field>
+            <field name="model">crypto.investment.holding</field>
+            <field name="arch" type="xml">
+                <kanban class="o_kanban_mobile" quick_create="false">
+                    <field name="name" />
+                    <field name="asset_id" />
+                    <field name="holding_type" />
+                    <field name="quantity" />
+                    <field name="current_value" />
+                    <field name="unrealized_pnl" />
+                    <field name="pnl_percentage" />
+                    <field name="location" />
+                    <templates>
+                        <t t-name="kanban-box">
+                            <div t-attf-class="oe_kanban_global_click">
+                                <div class="o_kanban_card_header">
+                                    <div class="o_kanban_card_header_title">
+                                        <field name="name" />
+                                    </div>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-6">
+                                            <strong>Asset:</strong> <field
+                                            name="asset_id"
+                                        /><br />
+                                            <strong>Type:</strong> <field
+                                            name="holding_type"
+                                        /><br />
+                                            <strong>Location:</strong> <field
+                                            name="location"
+                                        />
+                                        </div>
+                                        <div class="col-6 text-end">
+                                            <strong>Quantity:</strong> <field
+                                            name="quantity"
+                                        /><br />
+                                            <strong>Value:</strong> <field
+                                            name="current_value"
+                                        /><br />
+                                            <strong>P&amp;L:</strong> <field
+                                            name="unrealized_pnl"
+                                        /> (<field name="pnl_percentage" />%)
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </t>
+                    </templates>
+                </kanban>
+            </field>
+        </record>
+
+        <!-- Actions -->
+        <record id="action_crypto_holdings" model="ir.actions.act_window">
+            <field name="name">Crypto Holdings</field>
+            <field name="res_model">crypto.investment.holding</field>
+            <field name="view_mode">kanban,list,form</field>
+            <field name="help">Manage your cryptocurrency holdings</field>
+        </record>
+    </odoo>
