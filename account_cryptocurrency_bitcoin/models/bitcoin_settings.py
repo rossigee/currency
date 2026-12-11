@@ -24,12 +24,6 @@ class BitcoinSettings(models.Model):
             ("regtest", "Regtest"),
             ("signet", "Signet"),
         ],
-        [
-            ("mainnet", "Bitcoin Mainnet"),
-            ("testnet", "Bitcoin Testnet"),
-            ("regtest", "Regtest"),
-            ("signet", "Signet"),
-        ],
         string="Bitcoin Network",
         default="mainnet",
         required=True,
@@ -45,11 +39,6 @@ class BitcoinSettings(models.Model):
     bitcoin_core_rpc_password = fields.Char(string="Bitcoin Core RPC Password")
     bitcoin_core_use_ssl = fields.Boolean(string="Bitcoin Core Use SSL", default=False)
     bitcoin_core_status = fields.Selection(
-        [
-            ("untested", "Not Tested"),
-            ("connected", "Connected"),
-            ("failed", "Connection Failed"),
-        ],
         [
             ("untested", "Not Tested"),
             ("connected", "Connected"),
@@ -74,11 +63,6 @@ class BitcoinSettings(models.Model):
         string="Electrum Use SSL", default=True, help="Use SSL for Electrum connection"
     )
     electrum_status = fields.Selection(
-        [
-            ("untested", "Not Tested"),
-            ("connected", "Connected"),
-            ("failed", "Connection Failed"),
-        ],
         [
             ("untested", "Not Tested"),
             ("connected", "Connected"),

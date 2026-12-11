@@ -4,7 +4,7 @@ from unittest.mock import MagicMock, patch
 
 import requests
 
-from odoo.exceptions import ValidationError
+from odoo.exceptions import UserError, ValidationError
 from odoo.tests import common
 
 
@@ -292,5 +292,5 @@ class TestVaultConnector(common.TransactionCase):
         self.assertIn("Field 'discord_url' not found", str(cm.exception))
 
     def test_get_kv_field_rejects_bad_path(self):
-        with self.assertRaises(ValidationError):
+        with self.assertRaises(UserError):
             self.vault_connector.get_kv_field("tenants", "discord_url")

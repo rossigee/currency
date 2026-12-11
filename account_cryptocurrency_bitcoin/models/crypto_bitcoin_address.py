@@ -10,7 +10,6 @@ class CryptoBitcoinAddress(models.Model):
     wallet_id = fields.Many2one("crypto.bitcoin.wallet", string="Wallet")
     type = fields.Selection(
         [("receive", "Receive"), ("change", "Change")],
-        [("receive", "Receive"), ("change", "Change")],
         required=True,
     )
     used = fields.Boolean(default=False)

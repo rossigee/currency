@@ -27,25 +27,12 @@ class BitcoinConnector(models.Model):
             ("regtest", "Regtest"),
             ("signet", "Signet"),
         ],
-        [
-            ("mainnet", "Bitcoin Mainnet"),
-            ("testnet", "Bitcoin Testnet"),
-            ("regtest", "Regtest"),
-            ("signet", "Signet"),
-        ],
         required=True,
         default="mainnet",
     )
     is_active = fields.Boolean(string="Active", default=True)
     last_connected = fields.Datetime()
     connection_status = fields.Selection(
-        [
-            ("unknown", "Unknown"),
-            ("connected", "Connected"),
-            ("error", "Connection Error"),
-            ("auth_failed", "Authentication Failed"),
-            ("timeout", "Timeout"),
-        ],
         [
             ("unknown", "Unknown"),
             ("connected", "Connected"),
