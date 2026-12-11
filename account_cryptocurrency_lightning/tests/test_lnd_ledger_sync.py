@@ -1,6 +1,3 @@
-# Copyright 2025 Ross Golder
-# License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl.html).
-
 import base64
 from unittest.mock import patch
 
@@ -16,22 +13,23 @@ class FakeLndClient:
         self.payment_pages = payment_pages or {}
         self.closed = False
 
-    def list_invoices(self, num_max_invoices=100, index_offset=0, reversed=False):
+    def list_invoices(
+        self, num_max_invoices=100, index_offset=0, *, reverse_order=False
+    ):
         return self.invoice_pages.get(
-            index_offset,
-            {"invoices": [], "last_index_offset": index_offset},
+            index_offset, {"invoices": [], "last_index_offset": index_offset}
         )
 
     def list_payments(
         self,
         max_payments=100,
         index_offset=0,
-        reversed=False,
+        *,
+        reverse_order=False,
         include_incomplete=False,
     ):
         return self.payment_pages.get(
-            index_offset,
-            {"payments": [], "last_index_offset": index_offset},
+            index_offset, {"payments": [], "last_index_offset": index_offset}
         )
 
     def close(self):
@@ -48,17 +46,11 @@ class TestLndLedgerSync(TransactionCase):
         self.Tx = self.env["crypto.investment.transaction"]
         self.asset = self.env.ref("crypto_investment.crypto_asset_btc")
         self.provider = self.Provider.create(
-            {
-                "name": "Test LND",
-                "rest_url": "https://lnd.example/v1",
-            }
+            {"name": "Test LND", "rest_url": "https://lnd.example/v1"}
         )
 
     def test_normalize_lnd_id_hex_and_index(self):
-        self.assertEqual(
-            self.provider._normalize_lnd_id("ABCDEF"),
-            "abcdef",
-        )
+        self.assertEqual(self.provider._normalize_lnd_id("ABCDEF"), "abcdef")
         self.assertEqual(self.provider._normalize_lnd_id("42"), "42")
 
     def test_normalize_lnd_id_base64_hash(self):
@@ -77,7 +69,6 @@ class TestLndLedgerSync(TransactionCase):
         second = self.provider._upsert_lnd_ledger_invoice(self.Tx, self.asset, inv)
         self.assertEqual(first, "created")
         self.assertEqual(second, "updated")
-
         rows = self.Tx.search(
             [
                 ("source", "=", "lnd_invoice"),
@@ -103,15 +94,8 @@ class TestLndLedgerSync(TransactionCase):
             "created",
         )
         unsettled = {"settled": False, "r_hash": "cc" * 32, "value": "9"}
-        # Direct upsert still writes; sync path skips unsettled. Assert skip filter
-        # via action_sync_ledger below.
         client = FakeLndClient(
-            invoice_pages={
-                0: {
-                    "invoices": [unsettled],
-                    "last_index_offset": 1,
-                }
-            },
+            invoice_pages={0: {"invoices": [unsettled], "last_index_offset": 1}},
             payment_pages={
                 0: {
                     "payments": [{"status": "FAILED", "payment_hash": "dd" * 32}],
@@ -124,7 +108,11 @@ class TestLndLedgerSync(TransactionCase):
         self.assertFalse(
             self.Tx.search(
                 [
-                    ("source_ref", "in", [f"lnd:invoice:{'cc' * 32}", f"lnd:payment:{'dd' * 32}"])
+                    (
+                        "source_ref",
+                        "in",
+                        [f"lnd:invoice:{'cc' * 32}", f"lnd:payment:{'dd' * 32}"],
+                    )
                 ]
             )
         )
@@ -137,20 +125,11 @@ class TestLndLedgerSync(TransactionCase):
                     "invoices": [{"add_index": "1"}, {"add_index": "2"}],
                     "last_index_offset": 2,
                 },
-                2: {
-                    "invoices": [{"add_index": "3"}],
-                    "last_index_offset": 3,
-                },
+                2: {"invoices": [{"add_index": "3"}], "last_index_offset": 3},
             },
             payment_pages={
-                0: {
-                    "payments": [{"payment_index": "10"}],
-                    "last_index_offset": 10,
-                },
-                10: {
-                    "payments": [{"payment_index": "11"}],
-                    "last_index_offset": 11,
-                },
+                0: {"payments": [{"payment_index": "10"}], "last_index_offset": 10},
+                10: {"payments": [{"payment_index": "11"}], "last_index_offset": 11},
             },
         )
         invoices = list(self.provider._iter_lnd_invoices(client, page_size=2))
@@ -194,10 +173,16 @@ class TestLndLedgerSync(TransactionCase):
             result = self.provider.action_sync_ledger()
         self.assertEqual(result["tag"], "display_notification")
         inv = self.Tx.search(
-            [("source", "=", "lnd_invoice"), ("source_ref", "=", f"lnd:invoice:{inv_hash}")]
+            [
+                ("source", "=", "lnd_invoice"),
+                ("source_ref", "=", f"lnd:invoice:{inv_hash}"),
+            ]
         )
         pay = self.Tx.search(
-            [("source", "=", "lnd_payment"), ("source_ref", "=", f"lnd:payment:{pay_hash}")]
+            [
+                ("source", "=", "lnd_payment"),
+                ("source_ref", "=", f"lnd:payment:{pay_hash}"),
+            ]
         )
         self.assertEqual(len(inv), 1)
         self.assertEqual(len(pay), 1)

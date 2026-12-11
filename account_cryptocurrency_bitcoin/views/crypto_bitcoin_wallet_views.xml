@@ -1,20 +1,20 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <odoo>
-        <record id="crypto_bitcoin_wallet_view_form" model="ir.ui.view">
-            <field name="name">crypto.bitcoin.wallet.form</field>
-            <field name="model">crypto.bitcoin.wallet</field>
-            <field name="arch" type="xml">
-                <form string="Bitcoin Wallets">
-                    <header>
-                        <button
+    <record id="crypto_bitcoin_wallet_view_form" model="ir.ui.view">
+        <field name="name">crypto.bitcoin.wallet.form</field>
+        <field name="model">crypto.bitcoin.wallet</field>
+        <field name="arch" type="xml">
+            <form string="Bitcoin Wallets">
+                <header>
+                    <button
                         name="action_import_transactions"
                         string="Import Transactions"
                         type="object"
                         class="btn-primary"
                         invisible="address_ids in []"
                     />
-                    </header>
-                    <sheet>
+                </header>
+                <sheet>
                     <group>
                         <group>
                             <field name="name" />
@@ -88,30 +88,26 @@
                             <field name="notes" />
                         </page>
                     </notebook>
-                    </sheet>
-                    <div class="oe_chatter">
-                        <field name="message_follower_ids" />
-                        <field name="activity_ids" />
-                        <field name="message_ids" />
-                    </div>
-                </form>
-            </field>
-        </record>
+                </sheet>
+                <chatter />
+            </form>
+        </field>
+    </record>
 
-        <record id="crypto_bitcoin_wallet_view_tree" model="ir.ui.view">
-            <field name="name">crypto.bitcoin.wallet.tree</field>
-            <field name="model">crypto.bitcoin.wallet</field>
-            <field name="arch" type="xml">
-                <tree>
-                    <field name="name" />
-                    <field name="owner_id" />
-                </tree>
-            </field>
-        </record>
+    <record id="crypto_bitcoin_wallet_view_tree" model="ir.ui.view">
+        <field name="name">crypto.bitcoin.wallet.tree</field>
+        <field name="model">crypto.bitcoin.wallet</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name" />
+                <field name="owner_id" />
+            </tree>
+        </field>
+    </record>
 
-        <record id="crypto_bitcoin_wallet_action" model="ir.actions.act_window">
-            <field name="name">Bitcoin Wallets</field>
-            <field name="res_model">crypto.bitcoin.wallet</field>
-            <field name="view_mode">tree,form</field>
-        </record>
+    <record id="crypto_bitcoin_wallet_action" model="ir.actions.act_window">
+        <field name="name">Bitcoin Wallets</field>
+        <field name="res_model">crypto.bitcoin.wallet</field>
+        <field name="view_mode">tree,form</field>
+    </record>
 </odoo>

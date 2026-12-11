@@ -71,14 +71,12 @@ Lightning Network payment processing, macaroon management, and LND node integrat
 ### 5. UI/UX Improvements
 
 - **Enhanced Lightning Service Provider Form**:
-
   - Reorganized layout (pubkey in main form, gRPC URL → REST URL in connection details)
   - Added "Macaroon Details" tab with structured fields
   - Added "LND Status" tab with real-time node information
   - Status indicators and professional button layout
 
 - **Enhanced Lightning Payment Form**:
-
   - Professional statusbar with color coding
   - Smart button box with payment actions
   - Progressive disclosure (fields show when relevant)

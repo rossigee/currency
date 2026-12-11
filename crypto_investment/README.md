@@ -35,7 +35,6 @@ regulatory compliance.
    ```
 
 2. Grant appropriate permissions to users who should access crypto holdings:
-
    - Navigate to **Settings → Users → Security** and assign crypto investment groups
 
 3. Configure price feed sources (see Configuration section)
@@ -91,7 +90,6 @@ Configure these ir.config_parameters in **Settings → Technical → Parameters*
 
 1. Go to **Accounting → Crypto Investment → XPUB Monitors**
 2. Add new XPUB entry:
-
    - **XPUB String**: Extended public key (starts with `xpub`, `ypub`, `zpub`)
    - **Asset**: Select corresponding crypto asset
    - **Description**: Label for the key (e.g., "Hardware Wallet - Ledger")

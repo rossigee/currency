@@ -1,6 +1,3 @@
-# Copyright 2025 Ross Golder
-# License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl.html).
-
 import os
 import uuid
 from unittest.mock import MagicMock, patch
@@ -15,18 +12,13 @@ class TestVaultConnector(common.TransactionCase):
     def setUp(self):
         super().setUp()
         self.vault_connector = self.env["vault.connector"]
-
-        # Store original environment
         self.original_env = {}
         for key in ["VAULT_ADDR", "VAULT_TOKEN", "VAULT_KV_STORE"]:
             self.original_env[key] = os.environ.get(key)
-
-        # Set up test environment variables
         os.environ["VAULT_ADDR"] = "https://vault.example.com:8200"
         os.environ["VAULT_TOKEN"] = "test-token-123"
 
     def tearDown(self):
-        # Restore original environment
         for key, value in self.original_env.items():
             if value is None:
                 os.environ.pop(key, None)
@@ -50,32 +42,21 @@ class TestVaultConnector(common.TransactionCase):
     @patch("requests.get")
     def test_check_vault_status_success(self, mock_get):
         """Test successful vault status check"""
-        # Mock seal status response
         mock_seal_response = MagicMock()
         mock_seal_response.raise_for_status.return_value = None
         mock_seal_response.json.return_value = {"sealed": False}
-
-        # Mock auth response
         mock_auth_response = MagicMock()
         mock_auth_response.status_code = 200
-
         mock_get.side_effect = [mock_seal_response, mock_auth_response]
-
         result = self.vault_connector.check_vault_status()
         self.assertTrue(result["accessible"])
         self.assertIsNone(result["error"])
-
-        # Verify requests were made with correct parameters
         self.assertEqual(mock_get.call_count, 2)
         calls = mock_get.call_args_list
-
-        # Check seal status call
         self.assertEqual(
             calls[0][0][0], "https://vault.example.com:8200/v1/sys/seal-status"
         )
         self.assertTrue(calls[0][1]["verify"])
-
-        # Check auth call
         self.assertEqual(
             calls[1][0][0], "https://vault.example.com:8200/v1/auth/token/lookup-self"
         )
@@ -95,7 +76,6 @@ class TestVaultConnector(common.TransactionCase):
         mock_response.raise_for_status.return_value = None
         mock_response.json.return_value = {"sealed": True}
         mock_get.return_value = mock_response
-
         result = self.vault_connector.check_vault_status()
         self.assertFalse(result["accessible"])
         self.assertEqual(result["error"], "Vault is sealed")
@@ -106,12 +86,9 @@ class TestVaultConnector(common.TransactionCase):
         mock_seal_response = MagicMock()
         mock_seal_response.raise_for_status.return_value = None
         mock_seal_response.json.return_value = {"sealed": False}
-
         mock_auth_response = MagicMock()
         mock_auth_response.status_code = 403
-
         mock_get.side_effect = [mock_seal_response, mock_auth_response]
-
         result = self.vault_connector.check_vault_status()
         self.assertFalse(result["accessible"])
         self.assertEqual(result["error"], "Vault token is invalid or expired")
@@ -120,7 +97,6 @@ class TestVaultConnector(common.TransactionCase):
     def test_check_vault_status_timeout(self, mock_get):
         """Test vault status check with timeout"""
         mock_get.side_effect = requests.exceptions.Timeout()
-
         result = self.vault_connector.check_vault_status()
         self.assertFalse(result["accessible"])
         self.assertEqual(result["error"], "Vault connection timeout")
@@ -129,7 +105,6 @@ class TestVaultConnector(common.TransactionCase):
     def test_check_vault_status_connection_error(self, mock_get):
         """Test vault status check with connection error"""
         mock_get.side_effect = requests.exceptions.ConnectionError()
-
         result = self.vault_connector.check_vault_status()
         self.assertFalse(result["accessible"])
         self.assertEqual(result["error"], "Cannot connect to Vault server")
@@ -140,24 +115,17 @@ class TestVaultConnector(common.TransactionCase):
     @patch("requests.get")
     def test_get_secret_success(self, mock_get, mock_status):
         """Test successful secret retrieval"""
-        # Mock vault status check
         mock_status.return_value = {"accessible": True, "error": None}
-
-        # Mock secret retrieval
         mock_response = MagicMock()
         mock_response.raise_for_status.return_value = None
         mock_response.json.return_value = {
             "data": {"data": {"username": "admin", "password": "secret123"}}
         }
         mock_get.return_value = mock_response
-
         secret_id = str(uuid.uuid4())
         result = self.vault_connector.get_secret(secret_id)
-
         self.assertEqual(result["username"], "admin")
         self.assertEqual(result["password"], "secret123")
-
-        # Verify correct URL was called
         expected_url = f"https://vault.example.com:8200/v1/odoo-{self.env.cr.dbname}/data/{secret_id}"
         mock_get.assert_called_once()
         self.assertEqual(mock_get.call_args[0][0], expected_url)
@@ -188,7 +156,6 @@ class TestVaultConnector(common.TransactionCase):
     def test_get_secret_vault_not_accessible(self, mock_status):
         """Test get_secret when vault is not accessible"""
         mock_status.return_value = {"accessible": False, "error": "Vault is sealed"}
-
         secret_id = str(uuid.uuid4())
         with self.assertRaises(Exception) as cm:
             self.vault_connector.get_secret(secret_id)
@@ -201,12 +168,10 @@ class TestVaultConnector(common.TransactionCase):
     def test_get_secret_not_found(self, mock_get, mock_status):
         """Test get_secret when secret is not found"""
         mock_status.return_value = {"accessible": True, "error": None}
-
         mock_response = MagicMock()
         mock_response.status_code = 404
         mock_get.return_value = mock_response
         mock_get.side_effect = requests.exceptions.HTTPError(response=mock_response)
-
         secret_id = str(uuid.uuid4())
         with self.assertRaises(Exception) as cm:
             self.vault_connector.get_secret(secret_id)
@@ -218,14 +183,10 @@ class TestVaultConnector(common.TransactionCase):
         mock_response = MagicMock()
         mock_response.raise_for_status.return_value = None
         mock_post.return_value = mock_response
-
         secret_id = str(uuid.uuid4())
         secret_data = {"username": "admin", "password": "secret123"}
-
         result = self.vault_connector.set_secret(secret_id, secret_data)
         self.assertTrue(result)
-
-        # Verify correct URL and data were sent
         expected_url = f"https://vault.example.com:8200/v1/odoo-{self.env.cr.dbname}/data/{secret_id}"
         mock_post.assert_called_once()
         self.assertEqual(mock_post.call_args[0][0], expected_url)
@@ -255,7 +216,6 @@ class TestVaultConnector(common.TransactionCase):
     def test_set_secret_request_exception(self, mock_post):
         """Test set_secret with request exception"""
         mock_post.side_effect = requests.exceptions.RequestException("Network error")
-
         secret_id = str(uuid.uuid4())
         with self.assertRaises(Exception) as cm:
             self.vault_connector.set_secret(secret_id, {"key": "value"})
@@ -270,9 +230,7 @@ class TestVaultConnector(common.TransactionCase):
             mock_auth_response = MagicMock()
             mock_auth_response.status_code = 200
             mock_get.side_effect = [mock_response, mock_auth_response]
-
             self.vault_connector.check_vault_status()
-
             for call in mock_get.call_args_list:
                 self.assertIs(call[1]["verify"], True)
 
@@ -284,16 +242,12 @@ class TestVaultConnector(common.TransactionCase):
         """Test that custom KV store path is used correctly"""
         os.environ["VAULT_KV_STORE"] = "custom-kv-store"
         mock_status.return_value = {"accessible": True, "error": None}
-
         mock_response = MagicMock()
         mock_response.raise_for_status.return_value = None
         mock_response.json.return_value = {"data": {"data": {"key": "value"}}}
         mock_get.return_value = mock_response
-
         secret_id = str(uuid.uuid4())
         self.vault_connector.get_secret(secret_id)
-
-        # Verify custom KV store path was used
         expected_url = (
             f"https://vault.example.com:8200/v1/custom-kv-store/data/{secret_id}"
         )
@@ -316,9 +270,7 @@ class TestVaultConnector(common.TransactionCase):
             "data": {"data": {"discord_url": "https://example.test/hook"}}
         }
         mock_get.return_value = mock_response
-
         value = self.vault_connector.get_kv_field("tenants/family/odoo", "discord_url")
-
         self.assertEqual(value, "https://example.test/hook")
         self.assertEqual(
             mock_get.call_args[0][0],
@@ -335,7 +287,6 @@ class TestVaultConnector(common.TransactionCase):
         mock_response.raise_for_status.return_value = None
         mock_response.json.return_value = {"data": {"data": {"other": "x"}}}
         mock_get.return_value = mock_response
-
         with self.assertRaises(Exception) as cm:
             self.vault_connector.get_kv_field("tenants/family/odoo", "discord_url")
         self.assertIn("Field 'discord_url' not found", str(cm.exception))

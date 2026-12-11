@@ -1,11 +1,8 @@
-# Copyright 2025 Ross Golder
-# License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl.html).
-
 import logging
 
 import requests
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import UserError
 
 _logger = logging.getLogger(__name__)
@@ -15,7 +12,6 @@ class CryptoBtcPriceService(models.Model):
     _name = "crypto.btc.price.service"
     _description = "Bitcoin Price Service"
     _order = "sequence, id"
-
     name = fields.Char(string="Service Name", required=True)
     sequence = fields.Integer(
         string="Priority", default=10, help="Lower numbers = higher priority"
@@ -26,21 +22,15 @@ class CryptoBtcPriceService(models.Model):
         required=True,
         default="coingecko",
     )
-
-    # Service configuration
     api_url = fields.Char(string="API URL")
     api_key = fields.Char(string="API Key")
     rate_limit_seconds = fields.Integer(string="Rate Limit (seconds)", default=60)
     timeout_seconds = fields.Integer(string="Timeout (seconds)", default=10)
-
-    # Caching
     cache_duration_minutes = fields.Integer(
         string="Cache Duration (minutes)", default=5
     )
     last_update = fields.Datetime(readonly=True)
     cached_prices = fields.Text(string="Cached Prices JSON", readonly=True)
-
-    # Statistics
     success_count = fields.Integer(string="Successful Requests", readonly=True)
     error_count = fields.Integer(string="Failed Requests", readonly=True)
     last_error = fields.Text(readonly=True)
@@ -56,14 +46,10 @@ class CryptoBtcPriceService(models.Model):
         Returns:
             float: BTC price in specified currency
         """
-        # Find active services in priority order
         services = self.search([("active", "=", True)], order="sequence, id")
-
         if not services:
-            raise UserError(_("No active BTC price services configured"))
-
+            raise UserError(self.env._("No active BTC price services configured"))
         last_error = None
-
         for service in services:
             try:
                 price = service._get_price_from_service(currency_name)
@@ -77,9 +63,9 @@ class CryptoBtcPriceService(models.Model):
                     f"BTC price service {service.name} failed: {last_error}"
                 )
                 continue
-
-        # All services failed
-        raise UserError(_(f"All BTC price services failed. Last error: {last_error}"))
+        raise UserError(
+            self.env._("All BTC price services failed. Last error: %s", last_error)
+        )
 
     def _get_price_from_service(self, currency_name):
         """
@@ -93,35 +79,25 @@ class CryptoBtcPriceService(models.Model):
             float: BTC price in specified currency
         """
         self.ensure_one()
-
-        # Check cache first
         cached_price = self._get_cached_price(currency_name)
         if cached_price:
             return cached_price
-
         if self.service_type == "coingecko":
             price = self._get_coingecko_price(currency_name)
         elif self.service_type == "custom":
-            # This method should be overridden by custom modules
             price = self._get_custom_price(currency_name)
         else:
-            raise UserError(_(f"Unknown service type: {self.service_type}"))
-
-        # Cache the result
+            raise UserError(self.env._("Unknown service type: %s", self.service_type))
         if price:
             self._cache_price(currency_name, price)
-
         return price
 
     def _get_coingecko_price(self, currency_name):
         """Default CoinGecko implementation"""
         api_url = self.api_url or "https://api.coingecko.com/api/v3/simple/price"
-
         params = {"ids": "bitcoin", "vs_currencies": currency_name.lower()}
-
         response = requests.get(api_url, params=params, timeout=self.timeout_seconds)
         response.raise_for_status()
-
         data = response.json()
         return data["bitcoin"][currency_name.lower()]
 
@@ -139,9 +115,8 @@ class CryptoBtcPriceService(models.Model):
                 return your_custom_price_logic(currency_name)
         """
         raise UserError(
-            _(
-                "Custom price service not implemented. Please override "
-                "_get_custom_price method."
+            self.env._(
+                "Custom price service not implemented. Please override _get_custom_price method."
             )
         )
 
@@ -149,12 +124,9 @@ class CryptoBtcPriceService(models.Model):
         """Get price from cache if still valid"""
         if not self.cached_prices or not self.last_update:
             return None
-
-        # Check if cache is still valid
         cache_age = fields.Datetime.now() - self.last_update
-        if cache_age.total_seconds() > (self.cache_duration_minutes * 60):
+        if cache_age.total_seconds() > self.cache_duration_minutes * 60:
             return None
-
         try:
             import json
 
@@ -171,9 +143,7 @@ class CryptoBtcPriceService(models.Model):
             cached_data = {}
             if self.cached_prices:
                 cached_data = json.loads(self.cached_prices)
-
             cached_data[currency_name.lower()] = price
-
             self.write(
                 {
                     "cached_prices": json.dumps(cached_data),
@@ -181,7 +151,7 @@ class CryptoBtcPriceService(models.Model):
                 }
             )
         except Exception as e:
-            _logger.warning(f"Failed to cache price: {str(e)}")
+            _logger.warning(f"Failed to cache price: {e!s}")
 
     def _update_success_stats(self):
         """Update success statistics"""

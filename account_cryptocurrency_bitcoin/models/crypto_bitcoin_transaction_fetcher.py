@@ -1,6 +1,3 @@
-# Copyright 2025 Ross Golder
-# License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl.html).
-
 import json
 import logging
 import time
@@ -14,68 +11,65 @@ _logger = logging.getLogger(__name__)
 
 
 class CryptoBitcoinTransactionFetcher(models.Model):
-    _name = 'crypto.bitcoin.transaction.fetcher'
-    _description = 'Bitcoin Transaction Fetcher Utility'
-
-    name = fields.Char(string='Service Name', required=True)
-    service_type = fields.Selection([
-        ('electrum', 'Electrum Server'),
-        ('custom', 'Custom API')
-    ], string='Service Type', required=True, default='electrum')
-
-    # Connection settings
-    base_url = fields.Char(string='Base URL', help="Base URL for the API service")
-    electrum_host = fields.Char(string='Electrum Host', help="Electrum server hostname")
-    electrum_port = fields.Integer(string='Electrum Port', default=50002, help="Electrum server port")  # noqa: E501
-    use_ssl = fields.Boolean(string='Use SSL', default=True, help="Use SSL for Electrum connection")  # noqa: E501
-
-    # Network
-    network = fields.Selection([
-        ('mainnet', 'Bitcoin Mainnet'),
-        ('testnet', 'Bitcoin Testnet')
-    ], string='Network', required=True, default='mainnet')
-
-    # Rate limiting
-    rate_limit_delay = fields.Float(string='Rate Limit Delay (seconds)', default=0.1,
-                                   help="Delay between API requests to avoid rate limiting")  # noqa: E501
-    max_retries = fields.Integer(string='Max Retries', default=3, help="Maximum number of retry attempts")  # noqa: E501
-
-    # Status
-    last_used = fields.Datetime(string='Last Used')
-    is_active = fields.Boolean(string='Active', default=True)
-    status_message = fields.Text(string='Status Message')
+    _name = "crypto.bitcoin.transaction.fetcher"
+    _description = "Bitcoin Transaction Fetcher Utility"
+    name = fields.Char(string="Service Name", required=True)
+    service_type = fields.Selection(
+        [("electrum", "Electrum Server"), ("custom", "Custom API")],
+        required=True,
+        default="electrum",
+    )
+    base_url = fields.Char(string="Base URL", help="Base URL for the API service")
+    electrum_host = fields.Char(help="Electrum server hostname")
+    electrum_port = fields.Integer(default=50002, help="Electrum server port")
+    use_ssl = fields.Boolean(
+        string="Use SSL", default=True, help="Use SSL for Electrum connection"
+    )
+    network = fields.Selection(
+        [("mainnet", "Bitcoin Mainnet"), ("testnet", "Bitcoin Testnet")],
+        required=True,
+        default="mainnet",
+    )
+    rate_limit_delay = fields.Float(
+        string="Rate Limit Delay (seconds)",
+        default=0.1,
+        help="Delay between API requests to avoid rate limiting",
+    )
+    max_retries = fields.Integer(default=3, help="Maximum number of retry attempts")
+    last_used = fields.Datetime()
+    is_active = fields.Boolean(string="Active", default=True)
+    status_message = fields.Text()
 
     @api.model
-    def get_default_fetcher(self, network='mainnet'):
+    def get_default_fetcher(self, network="mainnet"):
         """Get the default active fetcher for a network"""
-        fetcher = self.search([
-            ('network', '=', network),
-            ('is_active', '=', True)
-        ], limit=1, order='last_used desc')
-
+        fetcher = self.search(
+            [("network", "=", network), ("is_active", "=", True)],
+            limit=1,
+            order="last_used desc",
+        )
         if not fetcher:
-            # Create default Blockstream fetcher
             base_urls = {
-                'mainnet': 'https://blockstream.info/api',
-                'testnet': 'https://blockstream.info/testnet/api'
+                "mainnet": "https://blockstream.info/api",
+                "testnet": "https://blockstream.info/testnet/api",
             }
-            fetcher = self.create({
-                'name': f'Blockstream API ({network.title()})',
-                'service_type': 'blockstream',
-                'base_url': base_urls[network],
-                'network': network,
-                'is_active': True
-            })
+            fetcher = self.create(
+                {
+                    "name": f"Blockstream API ({network.title()})",
+                    "service_type": "blockstream",
+                    "base_url": base_urls[network],
+                    "network": network,
+                    "is_active": True,
+                }
+            )
             _logger.info(f"Created default transaction fetcher: {fetcher.name}")
-
         return fetcher
 
     def test_connection(self):
         """Test connection to the service"""
         self.ensure_one()
-
         try:
-            if self.service_type == 'electrum':
+            if self.service_type == "electrum":
                 return self._test_electrum_connection()
             else:
                 return self._test_api_connection()
@@ -89,36 +83,26 @@ class CryptoBitcoinTransactionFetcher(models.Model):
             import socket
             import ssl
 
-            # Get configuration using the same priority system as ElectrumClient
-            electrum_client = self.env['electrum.client']
+            electrum_client = self.env["electrum.client"]
             host, port, use_ssl = electrum_client._get_electrum_config(
-                host=self.electrum_host,
-                port=self.electrum_port,
-                use_ssl=self.use_ssl
+                host=self.electrum_host, port=self.electrum_port, use_ssl=self.use_ssl
             )
-
             sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
             sock.settimeout(10)
-
             if use_ssl:
                 context = ssl.create_default_context()
                 sock = context.wrap_socket(sock, server_hostname=host)
-
             sock.connect((host, port))
-
-            # Send a test request
             request = {"id": 1, "method": "server.version", "params": []}
-            sock.send((json.dumps(request) + '\n').encode())
+            sock.send((json.dumps(request) + "\n").encode())
             response = sock.recv(1024).decode()
             sock.close()
-
-            if 'result' in response:
+            if "result" in response:
                 self.status_message = "Electrum connection successful"
                 return True
             else:
                 self.status_message = f"Electrum connection failed: {response}"
                 return False
-
         except Exception as e:
             self.status_message = f"Electrum connection error: {e!s}"
             return False
@@ -128,14 +112,16 @@ class CryptoBitcoinTransactionFetcher(models.Model):
         try:
             test_url = f"{self.base_url}/blocks/tip/height"
             response = requests.get(test_url, timeout=10)
-
             if response.status_code == 200:
-                self.status_message = f"API connection successful (height: {response.text})"  # noqa: E501
+                self.status_message = (
+                    f"API connection successful (height: {response.text})"
+                )
                 return True
             else:
-                self.status_message = f"API connection failed: HTTP {response.status_code}"  # noqa: E501
+                self.status_message = (
+                    f"API connection failed: HTTP {response.status_code}"
+                )
                 return False
-
         except Exception as e:
             self.status_message = f"API connection error: {e!s}"
             return False
@@ -145,157 +131,136 @@ class CryptoBitcoinTransactionFetcher(models.Model):
         self.ensure_one()
         return self._fetch_address_transactions_electrum(address)
 
-
     def _fetch_address_transactions_electrum(self, address):
         """Fetch transactions via Electrum protocol using dedicated client"""
         try:
             self._update_last_used()
             _logger.info(f"Fetching transactions via Electrum for address: {address}")
-
-            # Use dedicated Electrum client
-            electrum_client = self.env['electrum.client']
-
-            # Get transaction history
+            electrum_client = self.env["electrum.client"]
             transactions = electrum_client.get_address_history(
                 address=address,
                 host=self.electrum_host,
                 port=self.electrum_port,
-                use_ssl=self.use_ssl
+                use_ssl=self.use_ssl,
             )
-
             _logger.info(f"Electrum client returned {len(transactions)} transactions")
-
-            # Normalize to our expected format
             return self._normalize_transaction_data(transactions)
-
         except Exception as e:
-            _logger.error(f"Failed to fetch transactions via Electrum for {address}: {e!s}")  # noqa: E501
-            raise ValidationError(f"Electrum fetch failed: {e!s}")
+            _logger.error(
+                f"Failed to fetch transactions via Electrum for {address}: {e!s}"
+            )
+            raise ValidationError(self.env._("Electrum fetch failed: %s", e))
 
     def fetch_transaction_details(self, txid):
         """Fetch detailed transaction information by transaction ID"""
         self.ensure_one()
-
         try:
             self._update_last_used()
-
-            if self.service_type in ['blockstream', 'mempool']:
+            if self.service_type in ["blockstream", "mempool"]:
                 url = f"{self.base_url}/tx/{txid}"
                 response = requests.get(url, timeout=30)
-
                 if response.status_code != 200:
-                    raise UserError(f"Transaction not found: {txid}") from None
-
+                    raise UserError(
+                        self.env._("Transaction not found: %s", txid)
+                    ) from None
                 tx_data = response.json()
                 return self._normalize_transaction_data([tx_data])[0]
             else:
-                raise ValidationError(f"Transaction lookup not supported for: {self.service_type}") from None  # noqa: E501
-
+                raise ValidationError(
+                    self.env._(
+                        "Transaction lookup not supported for: %s", self.service_type
+                    )
+                ) from None
         except Exception as e:
             _logger.error(f"Failed to fetch transaction {txid}: {e!s}")
-            raise UserError(f"Failed to fetch transaction: {e!s}")
+            raise UserError(self.env._("Failed to fetch transaction: %s", e))
 
     def _normalize_transaction_data(self, raw_transactions):
         """Normalize transaction data from different APIs"""
         normalized = []
-
         _logger.info(f"Normalizing {len(raw_transactions)} transactions")
         _logger.info(f"Raw transactions type: {type(raw_transactions)}")
         if raw_transactions:
             _logger.info(f"First element type: {type(raw_transactions[0])}")
             _logger.info(f"First element preview: {str(raw_transactions[0])[:200]}")
-
         for i, tx in enumerate(raw_transactions):
             try:
-                # Debug: Check if tx is the expected format
                 _logger.info(f"Processing transaction {i}: type={type(tx)}")
                 if not isinstance(tx, dict):
-                    _logger.error(f"Transaction {i} is not a dict: type={type(tx)}, value={str(tx)[:200]}")  # noqa: E501
+                    _logger.error(
+                        f"Transaction {i} is not a dict: type={type(tx)}, value={str(tx)[:200]}"
+                    )
                     continue
-
-                # Common fields across APIs
                 _logger.info("Getting txid from tx...")
-                txid = tx.get('txid')
+                txid = tx.get("txid")
                 _logger.info(f"Got txid: {txid}")
-
                 normalized_tx = {
-                    'txid': txid,
-                    'version': tx.get('version', 1),
-                    'locktime': tx.get('locktime', 0),
-                    'size': tx.get('size', 0),
-                    'weight': tx.get('weight', 0),
-                    'fee': tx.get('fee', 0),
-                    'status': tx.get('status', {}),
-                    'block_height': None,
-                    'block_hash': None,
-                    'block_time': None,
-                    'confirmations': 0,
-                    'inputs': [],
-                    'outputs': []
+                    "txid": txid,
+                    "version": tx.get("version", 1),
+                    "locktime": tx.get("locktime", 0),
+                    "size": tx.get("size", 0),
+                    "weight": tx.get("weight", 0),
+                    "fee": tx.get("fee", 0),
+                    "status": tx.get("status", {}),
+                    "block_height": None,
+                    "block_hash": None,
+                    "block_time": None,
+                    "confirmations": 0,
+                    "inputs": [],
+                    "outputs": [],
                 }
                 _logger.info("Created normalized_tx structure")
-
-                # Handle confirmation status
                 _logger.info("Processing status...")
-                if 'status' in tx and tx['status'].get('confirmed'):
+                if "status" in tx and tx["status"].get("confirmed"):
                     _logger.info("Transaction is confirmed, getting block info...")
-                    normalized_tx['block_height'] = tx['status'].get('block_height')
-                    normalized_tx['block_hash'] = tx['status'].get('block_hash')
-                    normalized_tx['block_time'] = tx['status'].get('block_time')
-
-                    # Calculate confirmations (approximate)
-                    if normalized_tx['block_height']:
+                    normalized_tx["block_height"] = tx["status"].get("block_height")
+                    normalized_tx["block_hash"] = tx["status"].get("block_hash")
+                    normalized_tx["block_time"] = tx["status"].get("block_time")
+                    if normalized_tx["block_height"]:
                         _logger.info("Getting current block height...")
                         current_height = self._get_current_block_height()
                         if current_height:
-                            normalized_tx['confirmations'] = max(0, current_height - normalized_tx['block_height'] + 1)  # noqa: E501
+                            normalized_tx["confirmations"] = max(
+                                0, current_height - normalized_tx["block_height"] + 1
+                            )
                 _logger.info("Status processing complete")
-
-                # Process inputs
                 _logger.info(f"Processing {len(tx.get('vin', []))} inputs...")
-                for vin in tx.get('vin', []):
+                for vin in tx.get("vin", []):
                     _logger.info(f"Processing input, type: {type(vin)}")
                     normalized_input = {
-                        'txid': vin.get('txid'),
-                        'vout': vin.get('vout'),
-                        'sequence': vin.get('sequence'),
-                        'scriptsig': vin.get('scriptsig', {}),
-                        'prevout': vin.get('prevout', {}),
-                        'witness': vin.get('witness', [])
+                        "txid": vin.get("txid"),
+                        "vout": vin.get("vout"),
+                        "sequence": vin.get("sequence"),
+                        "scriptsig": vin.get("scriptsig", {}),
+                        "prevout": vin.get("prevout", {}),
+                        "witness": vin.get("witness", []),
                     }
-                    normalized_tx['inputs'].append(normalized_input)
-
-                # Process outputs
+                    normalized_tx["inputs"].append(normalized_input)
                 _logger.info(f"Processing {len(tx.get('vout', []))} outputs...")
-                for vout in tx.get('vout', []):
+                for vout in tx.get("vout", []):
                     _logger.info(f"Processing output, type: {type(vout)}")
-
-                    # Handle scriptpubkey safely - it might be a string or dict
-                    scriptpubkey = vout.get('scriptpubkey', {})
+                    scriptpubkey = vout.get("scriptpubkey", {})
                     if isinstance(scriptpubkey, dict):
-                        scriptpubkey_address = scriptpubkey.get('address')
+                        scriptpubkey_address = scriptpubkey.get("address")
                     else:
-                        # scriptpubkey is a string (hex), no address available
                         scriptpubkey_address = None
                         _logger.debug(f"scriptpubkey is string: {scriptpubkey}")
-
                     normalized_output = {
-                        'value': vout.get('value', 0),
-                        'scriptpubkey': scriptpubkey,
-                        'scriptpubkey_address': scriptpubkey_address
+                        "value": vout.get("value", 0),
+                        "scriptpubkey": scriptpubkey,
+                        "scriptpubkey_address": scriptpubkey_address,
                     }
-                    normalized_tx['outputs'].append(normalized_output)
-
+                    normalized_tx["outputs"].append(normalized_output)
                 _logger.info("Appending normalized transaction to result list...")
                 normalized.append(normalized_tx)
                 _logger.info(f"Transaction {i} normalization complete")
-
             except Exception as e:
-                tx_id = tx.get('txid', 'unknown') if isinstance(tx, dict) else str(tx)[:50]  # noqa: E501
+                tx_id = (
+                    tx.get("txid", "unknown") if isinstance(tx, dict) else str(tx)[:50]
+                )
                 _logger.warning(f"Failed to normalize transaction {tx_id}: {e!s}")
                 _logger.debug(f"Raw transaction data: {tx}")
                 continue
-
         return normalized
 
     def _get_current_block_height(self):
@@ -305,8 +270,8 @@ class CryptoBitcoinTransactionFetcher(models.Model):
             response = requests.get(url, timeout=10)
             if response.status_code == 200:
                 return int(response.text)
-        except Exception:
-            pass
+        except Exception as exc:  # noqa: BLE001
+            _logger.debug("Block height fetch failed: %s", exc, exc_info=True)
         return None
 
     def _update_last_used(self):
@@ -316,26 +281,24 @@ class CryptoBitcoinTransactionFetcher(models.Model):
     def fetch_wallet_transactions(self, wallet_addresses):
         """Fetch transactions for multiple addresses (wallet)"""
         self.ensure_one()
-
         all_transactions = {}
-
         for address in wallet_addresses:
             try:
                 transactions = self.fetch_address_transactions(address)
                 all_transactions[address] = transactions
                 time.sleep(self.rate_limit_delay)
             except Exception as e:
-                _logger.error(f"Failed to fetch transactions for address {address}: {e!s}")  # noqa: E501
+                _logger.error(
+                    f"Failed to fetch transactions for address {address}: {e!s}"
+                )
                 all_transactions[address] = []
-
         return all_transactions
 
     @api.model
     def create_default_fetchers(self):
         """Create default transaction fetchers for both networks"""
-        for network in ['mainnet', 'testnet']:
-            existing = self.search([('network', '=', network)], limit=1)
+        for network in ["mainnet", "testnet"]:
+            existing = self.search([("network", "=", network)], limit=1)
             if not existing:
                 self.get_default_fetcher(network)
-
         return True

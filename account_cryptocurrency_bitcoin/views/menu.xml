@@ -1,43 +1,43 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <odoo>
-        <!-- Bitcoin Menu (requires Bitcoin User group)-->
-        <menuitem
+    <!-- Bitcoin Menu (requires Bitcoin User group)-->
+    <menuitem
         id="crypto_menu_bitcoin"
         name="Bitcoin"
         sequence="25"
         groups="account_cryptocurrency_bitcoin.group_bitcoin_user"
     />
 
-        <!-- Wallets Submenu -->
-        <menuitem
+    <!-- Wallets Submenu -->
+    <menuitem
         id="crypto_bitcoin_wallets_menu"
         name="Wallets"
         parent="account_cryptocurrency_bitcoin.crypto_menu_bitcoin"
         sequence="20"
         groups="account_cryptocurrency_bitcoin.group_bitcoin_user"
     />
-        <menuitem
+    <menuitem
         id="crypto_bitcoin_wallet_menu"
         name="Bitcoin Wallets"
         parent="account_cryptocurrency_bitcoin.crypto_bitcoin_wallets_menu"
         action="crypto_bitcoin_wallet_action"
         groups="account_cryptocurrency_bitcoin.group_bitcoin_user"
     />
-        <menuitem
+    <menuitem
         id="crypto_bitcoin_multisig_wallet_menu"
         name="Multisig Wallets"
         parent="account_cryptocurrency_bitcoin.crypto_bitcoin_wallets_menu"
         action="crypto_bitcoin_multisig_wallet_action"
         groups="account_cryptocurrency_bitcoin.group_bitcoin_advanced"
     />
-        <menuitem
+    <menuitem
         id="crypto_bitcoin_address_menu"
         name="Bitcoin Addresses"
         parent="account_cryptocurrency_bitcoin.crypto_bitcoin_wallets_menu"
         action="crypto_bitcoin_address_action"
         groups="account_cryptocurrency_bitcoin.group_bitcoin_user"
     />
-         <menuitem
+    <menuitem
         id="wizard_import_bsms_menu"
         name="Import BSMS"
         parent="account_cryptocurrency_bitcoin.crypto_bitcoin_wallets_menu"
@@ -45,8 +45,8 @@
         groups="account_cryptocurrency_bitcoin.group_bitcoin_user"
     />
 
-         <!-- Multisig Submenu -->
-         <menuitem
+    <!-- Multisig Submenu -->
+    <menuitem
         id="menu_crypto_bitcoin_multisig"
         name="Multisig"
         parent="account_cryptocurrency_bitcoin.crypto_menu_bitcoin"
@@ -54,22 +54,22 @@
         groups="account_cryptocurrency_bitcoin.group_bitcoin_advanced"
     />
 
-         <!-- Transactions Submenu -->
-        <menuitem
+    <!-- Transactions Submenu -->
+    <menuitem
         id="crypto_bitcoin_transactions_menu"
         name="Transactions"
         parent="account_cryptocurrency_bitcoin.crypto_menu_bitcoin"
         sequence="30"
         groups="account_cryptocurrency_bitcoin.group_bitcoin_user"
     />
-        <menuitem
+    <menuitem
         id="crypto_bitcoin_transaction_menu"
         name="Bitcoin Transactions"
         parent="account_cryptocurrency_bitcoin.crypto_bitcoin_transactions_menu"
         action="crypto_bitcoin_transaction_action"
         groups="account_cryptocurrency_bitcoin.group_bitcoin_user"
     />
-        <menuitem
+    <menuitem
         id="wizard_import_psbt_menu"
         name="Import PSBT"
         parent="account_cryptocurrency_bitcoin.crypto_bitcoin_transactions_menu"
@@ -77,8 +77,8 @@
         groups="account_cryptocurrency_bitcoin.group_bitcoin_user"
     />
 
-        <!-- Configuration Submenu -->
-        <menuitem
+    <!-- Configuration Submenu -->
+    <menuitem
         id="crypto_bitcoin_config_menu"
         name="Configuration"
         parent="account_cryptocurrency_bitcoin.crypto_menu_bitcoin"
@@ -86,8 +86,8 @@
         groups="account_cryptocurrency_bitcoin.group_bitcoin_user"
     />
 
-        <!-- Server Configuration under Configuration -->
-        <menuitem
+    <!-- Server Configuration under Configuration -->
+    <menuitem
         id="bitcoin_node_config_menu"
         name="Bitcoin Core Nodes"
         parent="account_cryptocurrency_bitcoin.crypto_bitcoin_config_menu"
@@ -96,7 +96,7 @@
         groups="account_cryptocurrency_bitcoin.group_bitcoin_user"
     />
 
-        <menuitem
+    <menuitem
         id="electrum_server_config_menu"
         name="Electrum Servers"
         parent="account_cryptocurrency_bitcoin.crypto_bitcoin_config_menu"
@@ -105,29 +105,29 @@
         groups="account_cryptocurrency_bitcoin.group_bitcoin_user"
     />
 
-        <!-- Key Management under Configuration -->
-        <menuitem
+    <!-- Key Management under Configuration -->
+    <menuitem
         id="crypto_bitcoin_keys_menu"
         name="Key Management"
         parent="account_cryptocurrency_bitcoin.crypto_bitcoin_config_menu"
         sequence="20"
         groups="account_cryptocurrency_bitcoin.group_bitcoin_user"
     />
-        <menuitem
+    <menuitem
         id="crypto_bitcoin_private_key_menu"
         name="Private Keys"
         parent="account_cryptocurrency_bitcoin.crypto_bitcoin_keys_menu"
         action="crypto_bitcoin_private_key_action"
         groups="account_cryptocurrency_bitcoin.group_bitcoin_user"
     />
-        <menuitem
+    <menuitem
         id="crypto_bitcoin_public_key_menu"
         name="Public Keys"
         parent="account_cryptocurrency_bitcoin.crypto_bitcoin_keys_menu"
         action="crypto_bitcoin_public_key_action"
         groups="account_cryptocurrency_bitcoin.group_bitcoin_user"
     />
-        <menuitem
+    <menuitem
         id="wizard_create_private_key_menu"
         name="Create Private Key"
         parent="account_cryptocurrency_bitcoin.crypto_bitcoin_keys_menu"
@@ -135,8 +135,8 @@
         groups="account_cryptocurrency_bitcoin.group_bitcoin_user"
     />
 
-        <!-- Job Monitoring under Configuration -->
-        <menuitem
+    <!-- Job Monitoring under Configuration -->
+    <menuitem
         id="bitcoin_job_monitor_menu"
         name="Bitcoin Job Queue"
         parent="account_cryptocurrency_bitcoin.crypto_bitcoin_config_menu"
@@ -145,8 +145,8 @@
         groups="account_cryptocurrency_bitcoin.group_bitcoin_user"
     />
 
-        <!-- System Configuration under Invoicing > Configuration -->
-        <menuitem
+    <!-- System Configuration under Invoicing > Configuration -->
+    <menuitem
         id="bitcoin_transaction_fetcher_config_menu"
         name="Bitcoin Transaction Fetchers"
         parent="account.account_management_menu"
@@ -155,7 +155,7 @@
         groups="account_cryptocurrency_bitcoin.group_bitcoin_user"
     />
 
-        <menuitem
+    <menuitem
         id="bitcoin_connector_config_menu"
         name="Bitcoin Node Connectors"
         parent="account.account_management_menu"

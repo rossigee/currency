@@ -1,7 +1,3 @@
-# Copyright 2025 Ross Golder
-# License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl.html).
-
-
 import requests
 
 
@@ -20,18 +16,15 @@ class LndRestClient:
             rest_url: REST endpoint (e.g., "https://localhost:8080")
             macaroon_hex: Macaroon in hex format
         """
-        # Ensure URL has protocol
         if not rest_url.startswith(("http://", "https://")):
             rest_url = f"https://{rest_url}"
-
-        self.rest_url = rest_url.rstrip("/")  # Remove trailing slash
+        self.rest_url = rest_url.rstrip("/")
         self.macaroon_hex = macaroon_hex
         self.session = None
 
     def connect(self):
         """Establish REST session"""
         try:
-            # Create requests session with macaroon authentication
             self.session = requests.Session()
             self.session.headers.update(
                 {
@@ -39,19 +32,12 @@ class LndRestClient:
                     "Content-Type": "application/json",
                 }
             )
-
-            # SSL verification enabled for security (use proper certificates in
-            # production)
             self.session.verify = True
-
-            # Test connection with a simple getinfo call
             response = self.session.get(f"{self.rest_url}/v1/getinfo")
             response.raise_for_status()
-
             return True
-
         except Exception as e:
-            raise Exception(f"Failed to connect to LND: {str(e)}") from e
+            raise RuntimeError(f"Failed to connect to LND: {e!s}") from e
 
     def get_info(self) -> dict:
         """
@@ -62,14 +48,12 @@ class LndRestClient:
         """
         try:
             if not self.session:
-                raise Exception("Not connected to LND. Call connect() first.")
-
+                raise RuntimeError("Not connected to LND. Call connect() first.")
             response = self.session.get(f"{self.rest_url}/v1/getinfo")
             response.raise_for_status()
-
             return response.json()
         except Exception as e:
-            raise Exception(f"Failed to get node info: {str(e)}") from e
+            raise RuntimeError(f"Failed to get node info: {e!s}") from e
 
     def get_wallet_balance(self) -> dict:
         """
@@ -80,14 +64,12 @@ class LndRestClient:
         """
         try:
             if not self.session:
-                raise Exception("Not connected to LND. Call connect() first.")
-
+                raise RuntimeError("Not connected to LND. Call connect() first.")
             response = self.session.get(f"{self.rest_url}/v1/balance/blockchain")
             response.raise_for_status()
-
             return response.json()
         except Exception as e:
-            raise Exception(f"Failed to get wallet balance: {str(e)}") from e
+            raise RuntimeError(f"Failed to get wallet balance: {e!s}") from e
 
     def get_channel_balance(self) -> dict:
         """
@@ -98,14 +80,12 @@ class LndRestClient:
         """
         try:
             if not self.session:
-                raise Exception("Not connected to LND. Call connect() first.")
-
+                raise RuntimeError("Not connected to LND. Call connect() first.")
             response = self.session.get(f"{self.rest_url}/v1/balance/channels")
             response.raise_for_status()
-
             return response.json()
         except Exception as e:
-            raise Exception(f"Failed to get channel balance: {str(e)}") from e
+            raise RuntimeError(f"Failed to get channel balance: {e!s}") from e
 
     def list_channels(self) -> dict:
         """
@@ -116,14 +96,12 @@ class LndRestClient:
         """
         try:
             if not self.session:
-                raise Exception("Not connected to LND. Call connect() first.")
-
+                raise RuntimeError("Not connected to LND. Call connect() first.")
             response = self.session.get(f"{self.rest_url}/v1/channels")
             response.raise_for_status()
-
             return response.json()
         except Exception as e:
-            raise Exception(f"Failed to list channels: {str(e)}") from e
+            raise RuntimeError(f"Failed to list channels: {e!s}") from e
 
     def list_peers(self) -> dict:
         """
@@ -134,20 +112,19 @@ class LndRestClient:
         """
         try:
             if not self.session:
-                raise Exception("Not connected to LND. Call connect() first.")
-
+                raise RuntimeError("Not connected to LND. Call connect() first.")
             response = self.session.get(f"{self.rest_url}/v1/peers")
             response.raise_for_status()
-
             return response.json()
         except Exception as e:
-            raise Exception(f"Failed to list peers: {str(e)}") from e
+            raise RuntimeError(f"Failed to list peers: {e!s}") from e
 
     def list_invoices(
         self,
         num_max_invoices: int = 100,
         index_offset: int = 0,
-        reversed: bool = False,
+        *,
+        reverse_order: bool = False,
     ) -> dict:
         """
         List invoices (equivalent to ListInvoices RPC).
@@ -155,32 +132,31 @@ class LndRestClient:
         Args:
             num_max_invoices: Maximum number of invoices to return
             index_offset: Invoice index offset for pagination
-            reversed: Return newest-first when True
+            reverse_order: Return newest-first when True
 
         Returns:
             Dictionary with invoices information
         """
         try:
             if not self.session:
-                raise Exception("Not connected to LND. Call connect() first.")
-
+                raise RuntimeError("Not connected to LND. Call connect() first.")
             params = {
                 "num_max_invoices": num_max_invoices,
                 "index_offset": str(index_offset),
-                "reversed": str(reversed).lower(),
+                "reversed": str(reverse_order).lower(),
             }
             response = self.session.get(f"{self.rest_url}/v1/invoices", params=params)
             response.raise_for_status()
-
             return response.json()
         except Exception as e:
-            raise Exception(f"Failed to list invoices: {str(e)}") from e
+            raise RuntimeError(f"Failed to list invoices: {e!s}") from e
 
     def list_payments(
         self,
         max_payments: int = 100,
         index_offset: int = 0,
-        reversed: bool = False,
+        *,
+        reverse_order: bool = False,
         include_incomplete: bool = False,
     ) -> dict:
         """
@@ -189,7 +165,7 @@ class LndRestClient:
         Args:
             max_payments: Maximum number of payments to return
             index_offset: Payment index offset for pagination
-            reversed: Return newest-first when True
+            reverse_order: Return newest-first when True
             include_incomplete: Include in-flight/failed payments
 
         Returns:
@@ -197,20 +173,18 @@ class LndRestClient:
         """
         try:
             if not self.session:
-                raise Exception("Not connected to LND. Call connect() first.")
-
+                raise RuntimeError("Not connected to LND. Call connect() first.")
             params = {
                 "max_payments": max_payments,
                 "index_offset": str(index_offset),
-                "reversed": str(reversed).lower(),
+                "reversed": str(reverse_order).lower(),
                 "include_incomplete": str(include_incomplete).lower(),
             }
             response = self.session.get(f"{self.rest_url}/v1/payments", params=params)
             response.raise_for_status()
-
             return response.json()
         except Exception as e:
-            raise Exception(f"Failed to list payments: {str(e)}") from e
+            raise RuntimeError(f"Failed to list payments: {e!s}") from e
 
     def lookup_invoice(self, payment_hash: str) -> dict:
         """
@@ -224,14 +198,12 @@ class LndRestClient:
         """
         try:
             if not self.session:
-                raise Exception("Not connected to LND. Call connect() first.")
-
+                raise RuntimeError("Not connected to LND. Call connect() first.")
             response = self.session.get(f"{self.rest_url}/v1/invoice/{payment_hash}")
             response.raise_for_status()
-
             return response.json()
         except Exception as e:
-            raise Exception(f"Failed to lookup invoice: {str(e)}") from e
+            raise RuntimeError(f"Failed to lookup invoice: {e!s}") from e
 
     def pay_invoice(
         self, payment_request: str, fee_limit_sat: int | None = None
@@ -248,21 +220,17 @@ class LndRestClient:
         """
         try:
             if not self.session:
-                raise Exception("Not connected to LND. Call connect() first.")
-
+                raise RuntimeError("Not connected to LND. Call connect() first.")
             payload = {"payment_request": payment_request}
-
             if fee_limit_sat is not None:
                 payload["fee_limit"] = {"fixed": str(fee_limit_sat)}
-
             response = self.session.post(
                 f"{self.rest_url}/v1/channels/transactions", json=payload
             )
             response.raise_for_status()
-
             return response.json()
         except Exception as e:
-            raise Exception(f"Failed to pay invoice: {str(e)}") from e
+            raise RuntimeError(f"Failed to pay invoice: {e!s}") from e
 
     def decode_payment_request(self, payment_request: str) -> dict:
         """
@@ -276,14 +244,12 @@ class LndRestClient:
         """
         try:
             if not self.session:
-                raise Exception("Not connected to LND. Call connect() first.")
-
+                raise RuntimeError("Not connected to LND. Call connect() first.")
             response = self.session.get(f"{self.rest_url}/v1/payreq/{payment_request}")
             response.raise_for_status()
-
             return response.json()
         except Exception as e:
-            raise Exception(f"Failed to decode payment request: {str(e)}") from e
+            raise RuntimeError(f"Failed to decode payment request: {e!s}") from e
 
     def close(self):
         """Close REST session"""

@@ -1,6 +1,3 @@
-# Copyright 2025 Ross Golder
-# License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl.html).
-
 import base64
 
 from odoo.tests.common import TransactionCase
@@ -13,23 +10,10 @@ class TestMacaroonUtils(TransactionCase):
 
     def setUp(self):
         super().setUp()
-        # Sample valid LND macaroon (hex format) for testing
-        self.valid_hex_macaroon = (
-            "0201036c6e6402ac01030a10dbaf04d38e9ba8ff52e93365b6d3ae381201301a0f0a"
-            "07616464726573731204726561641a0c0a04696e666f1204726561641a100a08696e"
-            "766f696365731204726561641a100a086d616361726f6f6e1204726561641a0f0a07"
-            "6d6573736167651204726561641a100a086f6666636861696e1204726561641a0f0a"
-            "076f6e636861696e1204726561641a0d0a0570656572731204726561641a0e0a0673"
-            "69676e657212047265616400000620396b1846260476447cf1735d7bd51d741fdb9e"
-            "78e1a17b72e38dac98792fa3f4"
-        )
-
-        # Convert hex to base64 for testing base64 format
+        self.valid_hex_macaroon = "0201036c6e6402ac01030a10dbaf04d38e9ba8ff52e93365b6d3ae381201301a0f0a07616464726573731204726561641a0c0a04696e666f1204726561641a100a08696e766f696365731204726561641a100a086d616361726f6f6e1204726561641a0f0a076d6573736167651204726561641a100a086f6666636861696e1204726561641a0f0a076f6e636861696e1204726561641a0d0a0570656572731204726561641a0e0a067369676e657212047265616400000620396b1846260476447cf1735d7bd51d741fdb9e78e1a17b72e38dac98792fa3f4"
         self.valid_base64_macaroon = base64.b64encode(
             bytes.fromhex(self.valid_hex_macaroon)
         ).decode("utf-8")
-
-        # Invalid macaroons for testing error cases
         self.invalid_hex = "invalid_hex_string"
         self.invalid_base64 = "invalid_base64!@#$%"
         self.empty_macaroon = ""
@@ -66,7 +50,6 @@ class TestMacaroonUtils(TransactionCase):
     def test_parse_macaroon_valid_hex(self):
         """Test parsing of valid hex-encoded macaroon"""
         result = MacaroonUtils.parse_macaroon(self.valid_hex_macaroon)
-
         self.assertIsInstance(result, dict)
         self.assertIn("location", result)
         self.assertIn("identifier", result)
@@ -79,7 +62,6 @@ class TestMacaroonUtils(TransactionCase):
     def test_parse_macaroon_valid_base64(self):
         """Test parsing of valid base64-encoded macaroon"""
         result = MacaroonUtils.parse_macaroon(self.valid_base64_macaroon)
-
         self.assertIsInstance(result, dict)
         self.assertEqual(result["format"], "base64")
         self.assertGreater(result["caveat_count"], 0)
@@ -97,18 +79,14 @@ class TestMacaroonUtils(TransactionCase):
     def test_get_macaroon_permissions(self):
         """Test extraction of permissions from macaroon"""
         permissions = MacaroonUtils.get_macaroon_permissions(self.valid_hex_macaroon)
-
         self.assertIsInstance(permissions, list)
         self.assertGreater(len(permissions), 0)
-
-        # Check for expected LND permissions
         permission_text = " ".join(permissions).lower()
         self.assertIn("read", permission_text)
 
     def test_format_macaroon_info_valid(self):
         """Test formatting of macaroon information"""
         info_text = MacaroonUtils.format_macaroon_info(self.valid_hex_macaroon)
-
         self.assertIsInstance(info_text, str)
         self.assertIn("Format: HEX", info_text)
         self.assertIn("Location:", info_text)

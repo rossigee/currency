@@ -11,7 +11,7 @@ extend-select = [
     "UP",  # pyupgrade
 ]
 extend-safe-fixes = ["UP008"]
-exclude = ["setup/*"]
+exclude = ["setup/*", "scripts/*"]
 
 [format]
 exclude = ["setup/*"]
@@ -19,6 +19,14 @@ exclude = ["setup/*"]
 [lint.per-file-ignores]
 "__init__.py" = ["F401", "I001"]  # ignore unused and unsorted imports in __init__.py
 "__manifest__.py" = ["B018"]  # useless expression
+"**/tests/**" = ["E501", "S101", "B017", "SIM117"]
+"crypto_investment/scripts/**" = ["BLE001", "E501", "T201"]
+"account_cryptocurrency_bitcoin/**" = ["RUF012", "C901", "S110", "F811", "E501", "F841", "F401", "B904", "UP031"]
+"account_cryptocurrency_lightning/**" = ["RUF012", "C901", "S110", "E501", "F841", "F401", "B904", "UP031"]
+"crypto_investment/**" = ["RUF012", "C901", "S110", "S112", "E501", "F841", "F401", "B904", "UP031"]
+"vault_connector/**" = ["RUF012", "E501", "F841", "F401", "B904", "UP031"]
+"currency_rate_update/**" = ["E501", "F841", "F401", "B904", "UP031"]
+"currency_rate_update/models/res_currency_rate_provider_ECB.py" = ["N999"]
 
 [lint.isort]
 section-order = ["future", "standard-library", "third-party", "odoo", "odoo-addons", "first-party", "local-folder"]

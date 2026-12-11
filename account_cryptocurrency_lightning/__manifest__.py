@@ -1,6 +1,3 @@
-# Copyright 2025 Ross Golder
-# License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl.html).
-
 {
     "name": "Account Management Tools for Lightning",
     "version": "19.0.2.0.0",
@@ -18,7 +15,7 @@
         "crypto_investment",
     ],
     "external_dependencies": {
-        "python": ["requests", "qrcode", "cron-converter", "cron-descriptor"],
+        "python": ["requests", "qrcode", "cron-converter", "cron-descriptor"]
     },
     "data": [
         "security/res_groups.xml",

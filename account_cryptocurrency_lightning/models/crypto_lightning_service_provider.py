@@ -1,13 +1,10 @@
-# Copyright 2025 Ross Golder
-# License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl.html).
-
 import base64
 import json
 import logging
 import uuid
 from datetime import datetime, timezone
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 
 from .lnd_rest_client import LndRestClient
@@ -22,7 +19,6 @@ class CryptoLightningServiceProvider(models.Model):
     _sql_constraints = [
         ("token_uuid_unique", "unique(token_uuid)", "Token UUID must be unique")
     ]
-
     name = fields.Char(required=True)
     rest_url = fields.Char(string="REST URL")
     macaroon = fields.Char(
@@ -68,8 +64,6 @@ class CryptoLightningServiceProvider(models.Model):
     macaroon_permission_lines = fields.Text(
         string="Macaroon Permissions", compute="_compute_macaroon_info", store=False
     )
-
-    # LND Status fields
     lnd_status_last_updated = fields.Datetime(string="Last Updated", readonly=True)
     lnd_node_alias = fields.Char(string="Node Alias", readonly=True)
     lnd_node_version = fields.Char(string="LND Version", readonly=True)
@@ -89,8 +83,6 @@ class CryptoLightningServiceProvider(models.Model):
     )
     lnd_num_peers = fields.Integer(string="Connected Peers", readonly=True)
     lnd_status_error = fields.Text(string="Status Error", readonly=True)
-
-    # Transaction-related fields (computed)
     transaction_data = fields.Text(compute="_compute_transaction_data", store=False)
     transaction_html = fields.Html(
         string="Transaction Table", compute="_compute_transaction_html", store=False
@@ -125,10 +117,8 @@ class CryptoLightningServiceProvider(models.Model):
         try:
             vault_connector = self.env["vault.connector"]
             vault_data = vault_connector.get_secret(token_uuid)
-
             if vault_data:
                 has_macaroon = bool(vault_data.get("macaroon"))
-
                 if has_macaroon:
                     return {
                         "macaroon": vault_data.get("macaroon", ""),
@@ -138,10 +128,8 @@ class CryptoLightningServiceProvider(models.Model):
                     return {"macaroon": "", "status": "⚠️ No macaroon data in vault"}
             else:
                 return {"macaroon": "", "status": "⚠️ Secret not found in vault"}
-
         except Exception as e:
             error_msg = str(e)
-            # Categorize errors for user-friendly display
             if "sealed" in error_msg.lower():
                 status = "🔒 Vault is sealed - unseal required"
             elif "not accessible" in error_msg or "environment variables" in error_msg:
@@ -152,7 +140,6 @@ class CryptoLightningServiceProvider(models.Model):
                 status = "❌ Vault access denied"
             else:
                 status = f"❌ Vault error: {error_msg}"
-
             return {"macaroon": "", "status": status}
 
     @api.model_create_multi
@@ -177,59 +164,42 @@ class CryptoLightningServiceProvider(models.Model):
     def _compute_macaroon_info(self):
         """Compute macaroon information for display"""
         for record in self:
-            # Force computation of macaroon field first
             record._compute_vault_values()
-
             if record.macaroon:
                 parsed_info = MacaroonUtils.parse_macaroon(record.macaroon)
-
                 record.macaroon_format = parsed_info.get("format", "").upper()
                 record.macaroon_location = parsed_info.get("location", "")
                 record.macaroon_identifier = parsed_info.get("identifier", "")
                 record.macaroon_caveat_count = parsed_info.get("caveat_count", 0)
-
-                # Format permissions as readable text
                 caveats = parsed_info.get("caveats", [])
                 if caveats:
                     record.macaroon_permissions = "\n".join(
                         [f"• {caveat}" for caveat in caveats]
                     )
-
-                    # Create HTML table for permission lines
                     html_lines = ['<table class="table table-sm">']
                     html_lines.append(
                         "<thead><tr><th>Service</th><th>Permission</th><th>Description</th></tr></thead>"
                     )
                     html_lines.append("<tbody>")
-
                     for caveat in caveats:
                         if ":" in caveat:
                             service, permission_part = caveat.split(":", 1)
                             service = service.strip()
                             permission_part = permission_part.strip()
-
-                            # Handle multiple permissions
                             perm_list = [p.strip() for p in permission_part.split(",")]
                             for perm in perm_list:
                                 html_lines.append(
-                                    f"<tr><td>{service}</td><td>{perm}</td>"
-                                    f"<td>{service} "
-                                    f"{perm} access</td></tr>"
+                                    f"<tr><td>{service}</td><td>{perm}</td><td>{service} {perm} access</td></tr>"
                                 )
                         else:
                             html_lines.append(
-                                f"<tr><td>general</td><td>{caveat.strip()}</td>"
-                                f"<td>General "
-                                f"permission</td></tr>"
+                                f"<tr><td>general</td><td>{caveat.strip()}</td><td>General permission</td></tr>"
                             )
-
                     html_lines.append("</tbody></table>")
                     record.macaroon_permission_lines = "".join(html_lines)
                 else:
                     record.macaroon_permissions = "No permissions detected"
                     record.macaroon_permission_lines = "<p>No permissions detected</p>"
-
-                # Keep the formatted text version for backward compatibility
                 record.macaroon_info = MacaroonUtils.format_macaroon_info(
                     record.macaroon
                 )
@@ -247,71 +217,48 @@ class CryptoLightningServiceProvider(models.Model):
         self.ensure_one()
         self._compute_vault_values()
         self._compute_macaroon_info()
-        return {
-            "type": "ir.actions.client",
-            "tag": "reload",
-        }
+        return {"type": "ir.actions.client", "tag": "reload"}
 
     def action_get_lnd_status(self):
         """Fetch current status from LND node"""
         self.ensure_one()
-
         if not self.rest_url:
-            raise ValidationError(_("REST URL is required to connect to LND node"))
-
+            raise ValidationError(
+                self.env._("REST URL is required to connect to LND node")
+            )
         if not self.macaroon:
-            # Force macaroon computation
             self._compute_vault_values()
             if not self.macaroon:
                 raise ValidationError(
-                    _(
-                        "No macaroon available. Please ensure macaroon is stored in "
-                        "vault."
+                    self.env._(
+                        "No macaroon available. Please ensure macaroon is stored in vault."
                     )
                 )
-
         try:
-            # Decode macaroon to hex format
             if len(self.macaroon) % 2 == 0 and all(
                 c in "0123456789abcdefABCDEF" for c in self.macaroon
             ):
-                # Already hex format
                 macaroon_hex = self.macaroon
             else:
-                # Base64 format, convert to hex
                 macaroon_bytes = base64.b64decode(self.macaroon)
                 macaroon_hex = macaroon_bytes.hex()
-
-            # Create LND client
             client = LndRestClient(self.rest_url, macaroon_hex)
             client.connect()
-
-            # Fetch data from LND
             self._fetch_lnd_status(client)
-
         except Exception as e:
             self.lnd_status_error = f"Error connecting to LND: {str(e)}"
             self.lnd_status_last_updated = fields.Datetime.now()
-
-        return {
-            "type": "ir.actions.client",
-            "tag": "reload",
-        }
+        return {"type": "ir.actions.client", "tag": "reload"}
 
     def _fetch_lnd_status(self, client: LndRestClient):
         """Fetch actual status from LND node"""
         try:
-            # Clear any previous errors
             self.lnd_status_error = False
-
-            # Get basic node info
             info = client.get_info()
             self.lnd_node_alias = info.get("alias", self.name or "Unknown")
             self.lnd_node_version = info.get("version", "Unknown")
             self.lnd_block_height = int(info.get("block_height", 0))
             self.lnd_synced_to_chain = info.get("synced_to_chain", False)
-
-            # Get wallet balance
             wallet_balance = client.get_wallet_balance()
             self.lnd_total_balance_sat = int(wallet_balance.get("total_balance", 0))
             self.lnd_confirmed_balance_sat = int(
@@ -320,12 +267,8 @@ class CryptoLightningServiceProvider(models.Model):
             self.lnd_unconfirmed_balance_sat = int(
                 wallet_balance.get("unconfirmed_balance", 0)
             )
-
-            # Get channel balance
             channel_balance = client.get_channel_balance()
             self.lnd_channel_balance_sat = int(channel_balance.get("balance", 0))
-
-            # Get channels info
             channels = client.list_channels()
             channels_list = channels.get("channels", [])
             self.lnd_num_active_channels = len(
@@ -334,14 +277,9 @@ class CryptoLightningServiceProvider(models.Model):
             self.lnd_num_pending_channels = len(
                 [c for c in channels_list if not c.get("active", True)]
             )
-
-            # Get peers info
             peers = client.list_peers()
             self.lnd_num_peers = len(peers.get("peers", []))
-
-            # Update timestamp
             self.lnd_status_last_updated = fields.Datetime.now()
-
         except Exception as e:
             raise Exception(f"Failed to fetch LND status: {str(e)}") from e
         finally:
@@ -357,11 +295,11 @@ class CryptoLightningServiceProvider(models.Model):
         if not self.env.user.has_group(
             "account_cryptocurrency_lightning.group_lightning_manager"
         ):
-            raise ValidationError(_("Only Lightning managers can sync the LND ledger."))
-
+            raise ValidationError(
+                self.env._("Only Lightning managers can sync the LND ledger.")
+            )
         Tx = self._ledger_transaction_model()
         asset = self._ledger_btc_asset()
-
         client = self._lnd_client()
         try:
             created = updated = skipped = 0
@@ -386,11 +324,13 @@ class CryptoLightningServiceProvider(models.Model):
             "type": "ir.actions.client",
             "tag": "display_notification",
             "params": {
-                "title": _("LND ledger sync"),
-                "message": _(
-                    "Created %s, updated %s, skipped %s canonical ledger row(s)."
-                )
-                % (created, updated, skipped),
+                "title": self.env._("LND ledger sync"),
+                "message": self.env._(
+                    "Created %(created)s, updated %(updated)s, skipped %(skipped)s canonical ledger row(s).",
+                    created=created,
+                    updated=updated,
+                    skipped=skipped,
+                ),
                 "type": "success",
                 "sticky": False,
             },
@@ -407,8 +347,7 @@ class CryptoLightningServiceProvider(models.Model):
             invoices = response.get("invoices") or []
             if not invoices:
                 break
-            for inv in invoices:
-                yield inv
+            yield from invoices
             last_offset = self._lnd_int(response.get("last_index_offset"))
             next_offset = (
                 last_offset
@@ -431,8 +370,7 @@ class CryptoLightningServiceProvider(models.Model):
             payments = response.get("payments") or []
             if not payments:
                 break
-            for pay in payments:
-                yield pay
+            yield from payments
             last_offset = self._lnd_int(response.get("last_index_offset"))
             next_offset = (
                 last_offset
@@ -446,12 +384,16 @@ class CryptoLightningServiceProvider(models.Model):
 
     def _lnd_client(self):
         if not self.rest_url:
-            raise ValidationError(_("REST URL is required to connect to LND node"))
+            raise ValidationError(
+                self.env._("REST URL is required to connect to LND node")
+            )
         if not self.macaroon:
             self._compute_vault_values()
         if not self.macaroon:
             raise ValidationError(
-                _("No macaroon available. Please ensure macaroon is stored in vault.")
+                self.env._(
+                    "No macaroon available. Please ensure macaroon is stored in vault."
+                )
             )
         if len(self.macaroon) % 2 == 0 and all(
             c in "0123456789abcdefABCDEF" for c in self.macaroon
@@ -470,10 +412,8 @@ class CryptoLightningServiceProvider(models.Model):
     def _ledger_transaction_model(self):
         if "crypto.investment.transaction" not in self.env:
             raise ValidationError(
-                _(
-                    "Canonical crypto ledger model is not available "
-                    "(crypto.investment.transaction). Install the "
-                    "crypto_investment module."
+                self.env._(
+                    "Canonical crypto ledger model is not available (crypto.investment.transaction). Install the crypto_investment module."
                 )
             )
         Tx = self.env["crypto.investment.transaction"]
@@ -488,17 +428,18 @@ class CryptoLightningServiceProvider(models.Model):
         missing = sorted(required - set(Tx._fields))
         if missing:
             raise ValidationError(
-                _("Canonical crypto ledger model is missing required fields: %s")
-                % ", ".join(missing)
+                self.env._(
+                    "Canonical crypto ledger model is missing required fields: %s",
+                    ", ".join(missing),
+                )
             )
         return Tx
 
     def _ledger_btc_asset(self):
         if "crypto.investment.asset" not in self.env:
             raise ValidationError(
-                _(
-                    "Crypto asset model is not available (crypto.investment.asset). "
-                    "Install the crypto_investment module."
+                self.env._(
+                    "Crypto asset model is not available (crypto.investment.asset). Install the crypto_investment module."
                 )
             )
         asset = self.env["crypto.investment.asset"].search(
@@ -506,9 +447,8 @@ class CryptoLightningServiceProvider(models.Model):
         )
         if not asset:
             raise ValidationError(
-                _(
-                    "No BTC crypto investment asset is configured. "
-                    "Create a BTC asset before syncing the LND ledger."
+                self.env._(
+                    "No BTC crypto investment asset is configured. Create a BTC asset before syncing the LND ledger."
                 )
             )
         return asset
@@ -519,10 +459,8 @@ class CryptoLightningServiceProvider(models.Model):
         text = str(value).strip()
         if not text:
             return ""
-        # LND REST returns r_hash as base64; normalize to hex when possible.
         if len(text) % 2 == 0 and all(c in "0123456789abcdefABCDEF" for c in text):
             return text.lower()
-        # Plain numeric ids (add_index/payment_index fallback) stay as-is.
         if text.isdigit():
             return text
         try:
@@ -531,12 +469,13 @@ class CryptoLightningServiceProvider(models.Model):
             if raw:
                 reenc = base64.b64encode(raw).decode().rstrip("=")
                 src = text.rstrip("=")
-                if reenc == src or base64.urlsafe_b64encode(raw).decode().rstrip(
-                    "="
-                ) == src:
+                if (
+                    reenc == src
+                    or base64.urlsafe_b64encode(raw).decode().rstrip("=") == src
+                ):
                     return raw.hex()
-        except Exception:
-            pass
+        except Exception as exc:
+            _logger.debug("LND id normalization fallback: %s", exc, exc_info=True)
         return text
 
     def _upsert_lnd_ledger_invoice(self, Tx, asset, inv):
@@ -583,7 +522,6 @@ class CryptoLightningServiceProvider(models.Model):
         for value in values:
             ts = self._lnd_int(value)
             if ts > 0:
-                # creation_time_ns is nanoseconds; epoch seconds are much smaller.
                 if ts > 10**12:
                     ts = ts // 10**9
                 return ts
@@ -617,11 +555,14 @@ class CryptoLightningServiceProvider(models.Model):
             "fee": 0.0,
             "source": "lnd_invoice",
             "source_ref": source_ref,
-            # Lightning payment hashes are not on-chain txids; leave empty.
             "tx_hash": False,
             "sync_state": "confirmed",
-            "notes": _("LND settled invoice %s (%s sat) via %s")
-            % (source_ref, amount_sat, self.display_name),
+            "notes": self.env._(
+                "LND settled invoice %(ref)s (%(amount)s sat) via %(lsp)s",
+                ref=source_ref,
+                amount=amount_sat,
+                lsp=self.display_name,
+            ),
             "raw_payload": json.dumps(inv, default=str),
         }
         return self._ledger_vals(Tx, vals)
@@ -638,14 +579,18 @@ class CryptoLightningServiceProvider(models.Model):
             ),
             "quantity": self._sat_to_btc(amount_sat),
             "price": 0.0,
-            "fee": 0.0,  # fee is in sats on LND; do not fabricate USD
+            "fee": 0.0,
             "source": "lnd_payment",
             "source_ref": source_ref,
-            # Lightning payment hashes are not on-chain txids; leave empty.
             "tx_hash": False,
             "sync_state": "confirmed",
-            "notes": _("LND payment %s (%s sat, fee %s sat) via %s")
-            % (source_ref, amount_sat, fee_sat, self.display_name),
+            "notes": self.env._(
+                "LND payment %(ref)s (%(amount)s sat, fee %(fee)s sat) via %(lsp)s",
+                ref=source_ref,
+                amount=amount_sat,
+                fee=fee_sat,
+                lsp=self.display_name,
+            ),
             "raw_payload": json.dumps(pay, default=str),
         }
         return self._ledger_vals(Tx, vals)
@@ -672,33 +617,28 @@ class CryptoLightningServiceProvider(models.Model):
                     "<p class='text-muted'>No REST URL or macaroon configured</p>"
                 )
                 continue
-
             try:
                 transactions = record._fetch_transactions_from_lnd()
                 record.transaction_html = record._format_transactions_as_html(
                     transactions
                 )
             except Exception as e:
-                record.transaction_html = (
-                    f"<div class='alert alert-danger'>Error fetching transactions: "
-                    f"{str(e)}</div>"
-                )
+                record.transaction_html = f"<div class='alert alert-danger'>Error fetching transactions: {str(e)}</div>"
 
     def _fetch_transactions_from_lnd(self):
         """Fetch all transactions from this LND node"""
         if not self.rest_url:
-            raise ValidationError(_("No REST URL configured for this service provider"))
-
-        # Get macaroon from vault if not already loaded
+            raise ValidationError(
+                self.env._("No REST URL configured for this service provider")
+            )
         if not self.macaroon:
             self._compute_vault_values()
-
         vault_data = self._get_data_from_vault(self.token_uuid)
         macaroon = vault_data.get("macaroon")
         if not macaroon:
-            raise ValidationError(_("No macaroon available for service provider"))
-
-        # Convert macaroon to hex if needed
+            raise ValidationError(
+                self.env._("No macaroon available for service provider")
+            )
         if len(macaroon) % 2 == 0 and all(
             c in "0123456789abcdefABCDEF" for c in macaroon
         ):
@@ -706,19 +646,12 @@ class CryptoLightningServiceProvider(models.Model):
         else:
             macaroon_bytes = base64.b64decode(macaroon)
             macaroon_hex = macaroon_bytes.hex()
-
-        # Create LND client and fetch data
         client = LndRestClient(self.rest_url, macaroon_hex)
         client.connect()
-
         try:
-            # Fetch invoices and payments
             invoices_data = client.list_invoices(100)
             payments_data = client.list_payments(100)
-
-            # Process all transactions
             transactions = self._process_all_transactions(invoices_data, payments_data)
-
             return transactions
         finally:
             client.close()
@@ -726,8 +659,6 @@ class CryptoLightningServiceProvider(models.Model):
     def _process_all_transactions(self, invoices_data, payments_data):
         """Process all transactions from LND node"""
         transactions = []
-
-        # Process invoices (incoming payments)
         for invoice in invoices_data.get("invoices", []):
             transactions.append(
                 {
@@ -741,8 +672,6 @@ class CryptoLightningServiceProvider(models.Model):
                     "payment_request": invoice.get("payment_request", ""),
                 }
             )
-
-        # Process payments (outgoing payments)
         for payment in payments_data.get("payments", []):
             transactions.append(
                 {
@@ -755,72 +684,38 @@ class CryptoLightningServiceProvider(models.Model):
                     "payment_request": payment.get("payment_request", ""),
                 }
             )
-
-        # Sort by date (most recent first)
         transactions.sort(
             key=lambda x: x.get("creation_date") or x.get("creation_time", 0),
             reverse=True,
         )
-
-        return transactions[:100]  # Return latest 100 transactions
+        return transactions[:100]
 
     def _format_transactions_as_html(self, transactions):
         """Format transactions list as HTML table"""
         if not transactions:
             return "<p class='text-muted'>No transactions found</p>"
-
-        html = """
-        <div class="table-responsive">
-            <table class="table table-striped table-sm">
-                <thead class="table-dark">
-                    <tr>
-                        <th>Type</th>
-                        <th>Date</th>
-                        <th>Amount (sats)</th>
-                        <th>Status</th>
-                        <th>Fee (sats)</th>
-                        <th>Memo/Hash</th>
-                    </tr>
-                </thead>
-                <tbody>
-        """
-
+        html = '\n        <div class="table-responsive">\n            <table class="table table-striped table-sm">\n                <thead class="table-dark">\n                    <tr>\n                        <th>Type</th>\n                        <th>Date</th>\n                        <th>Amount (sats)</th>\n                        <th>Status</th>\n                        <th>Fee (sats)</th>\n                        <th>Memo/Hash</th>\n                    </tr>\n                </thead>\n                <tbody>\n        '
         for tx in transactions:
             tx_type = tx.get("type", "").title()
-
-            # Format date
             if tx.get("creation_date"):
-                import datetime
-
-                date_str = datetime.datetime.fromtimestamp(
-                    int(tx["creation_date"])
-                ).strftime("%Y-%m-%d %H:%M")
-            elif tx.get("settle_date"):
-                import datetime
-
-                date_str = datetime.datetime.fromtimestamp(
-                    int(tx["settle_date"])
-                ).strftime("%Y-%m-%d %H:%M")
-            elif tx.get("creation_time"):
-                import datetime
-
-                # Convert nanoseconds to seconds
-                timestamp = int(tx["creation_time"]) / 1000000000
-                date_str = datetime.datetime.fromtimestamp(timestamp).strftime(
+                date_str = datetime.fromtimestamp(int(tx["creation_date"])).strftime(
                     "%Y-%m-%d %H:%M"
                 )
+            elif tx.get("settle_date"):
+                date_str = datetime.fromtimestamp(int(tx["settle_date"])).strftime(
+                    "%Y-%m-%d %H:%M"
+                )
+            elif tx.get("creation_time"):
+                timestamp = int(tx["creation_time"]) / 1000000000
+                date_str = datetime.fromtimestamp(timestamp).strftime("%Y-%m-%d %H:%M")
             else:
                 date_str = "Unknown"
-
-            # Format amount
             amount = tx.get("amount_sat", tx.get("value", 0))
             try:
                 amount_int = int(amount) if amount else 0
                 amount_str = f"{amount_int:,}"
             except (ValueError, TypeError):
                 amount_str = str(amount) if amount else "0"
-
-            # Format status/settled
             if tx_type == "Invoice":
                 status = "✅ Settled" if tx.get("settled") else "⏳ Pending"
                 status_class = "text-success" if tx.get("settled") else "text-warning"
@@ -829,16 +724,12 @@ class CryptoLightningServiceProvider(models.Model):
                 status_class = (
                     "text-success" if status == "Succeeded" else "text-warning"
                 )
-
-            # Format fee
             fee = tx.get("fee_sat", 0)
             try:
                 fee_int = int(fee) if fee else 0
                 fee_str = f"{fee_int:,}" if fee_int > 0 else "-"
             except (ValueError, TypeError):
                 fee_str = str(fee) if fee else "-"
-
-            # Format memo/hash
             memo = tx.get("memo", "")
             payment_hash = tx.get("payment_hash", "")
             if memo:
@@ -847,29 +738,12 @@ class CryptoLightningServiceProvider(models.Model):
                 memo_display = payment_hash[:12] + "..."
             else:
                 memo_display = "-"
-
-            # Add row color based on type
             row_class = "table-success" if tx_type == "Invoice" else "table-info"
             badge_class = "success" if tx_type == "Invoice" else "primary"
-
-            html += f"""
-                    <tr class="{row_class}">
-                        <td><span class="badge badge-{badge_class}">
-                        {tx_type}</span></td>
-                        <td>{date_str}</td>
-                        <td class="text-end font-weight-bold">{amount_str}</td>
-                        <td><span class="{status_class}">{status}</span></td>
-                        <td class="text-end">{fee_str}</td>
-                        <td class="text-muted small">{memo_display}</td>
-                    </tr>
-            """
-
-        html += """
-                </tbody>
-            </table>
-        </div>
-        """
-
+            html += f'\n                    <tr class="{row_class}">\n                        <td><span class="badge badge-{badge_class}">\n                        {tx_type}</span></td>\n                        <td>{date_str}</td>\n                        <td class="text-end font-weight-bold">{amount_str}</td>\n                        <td><span class="{status_class}">{status}</span></td>\n                        <td class="text-end">{fee_str}</td>\n                        <td class="text-muted small">{memo_display}</td>\n                    </tr>\n            '
+        html += (
+            "\n                </tbody>\n            </table>\n        </div>\n        "
+        )
         return html
 
     def action_fetch_transactions(self):
@@ -879,12 +753,11 @@ class CryptoLightningServiceProvider(models.Model):
             self._compute_transaction_data()
             self._compute_transaction_html()
             self.last_transaction_fetch = fields.Datetime.now()
-            return {
-                "type": "ir.actions.client",
-                "tag": "reload",
-            }
+            return {"type": "ir.actions.client", "tag": "reload"}
         except Exception as e:
-            raise ValidationError(_(f"Failed to fetch transactions: {str(e)}")) from e
+            raise ValidationError(
+                self.env._("Failed to fetch transactions: %s", str(e))
+            ) from e
 
     def debug_permissions(self):
         """Debug method to check permissions"""

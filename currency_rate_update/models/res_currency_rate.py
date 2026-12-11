@@ -1,13 +1,9 @@
-# Copyright 2019 Brainbean Apps (https://brainbeanapps.com)
-# License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl.html).
-
 from odoo import fields, models
 
 
 class ResCurrencyRate(models.Model):
     _name = "res.currency.rate"
-    _inherit = ["res.currency.rate", "mail.thread"]
-
+    _inherit = ("res.currency.rate", "mail.thread")
     rate = fields.Float(tracking=True)
     provider_id = fields.Many2one(
         string="Provider",

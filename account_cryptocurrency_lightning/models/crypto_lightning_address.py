@@ -1,7 +1,3 @@
-# Copyright 2025 Ross Golder
-# License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl.html).
-
-
 from odoo import api, fields, models
 
 
@@ -9,7 +5,6 @@ class CryptoLightningAddress(models.Model):
     _name = "crypto.lightning.address"
     _description = "Lightning Address"
     _inherit = ["mail.thread", "mail.activity.mixin"]
-
     _sql_constraints = [
         (
             "unique_lightning_address",
@@ -17,18 +12,11 @@ class CryptoLightningAddress(models.Model):
             "Lightning address must be unique",
         )
     ]
-
-    owner_id = fields.Many2one(
-        "res.partner",
-    )
+    owner_id = fields.Many2one("res.partner")
     address = fields.Char(string="Lightning Address", required=True)
     active = fields.Boolean(default=True)
     type = fields.Selection(
-        [
-            ("bolt11", "BOLT11"),
-            ("bolt12", "BOLT12"),
-            ("other", "Other"),
-        ],
+        [("bolt11", "BOLT11"), ("bolt12", "BOLT12"), ("other", "Other")],
         required=True,
         default="bolt11",
     )
@@ -40,14 +28,10 @@ class CryptoLightningAddress(models.Model):
         ),
     )
     notes = fields.Text()
-
-    # Related payments
     payment_ids = fields.One2many(
         "crypto.lightning.payment", "address_id", string="Lightning Payments"
     )
     payment_count = fields.Integer(compute="_compute_payment_count")
-
-    # Attachments
     attachment_count = fields.Integer(
         string="Linked Attachment Count", compute="_compute_attachment_count"
     )
@@ -94,10 +78,7 @@ class CryptoLightningAddress(models.Model):
             "res_model": "ir.attachment",
             "view_mode": "list,form",
             "domain": [("res_model", "=", self._name), ("res_id", "=", self.id)],
-            "context": {
-                "default_res_model": self._name,
-                "default_res_id": self.id,
-            },
+            "context": {"default_res_model": self._name, "default_res_id": self.id},
         }
 
     def create_payment(self):
@@ -105,9 +86,7 @@ class CryptoLightningAddress(models.Model):
         Create a new payment form for the current Lightning address.
         """
         payment_form = self.env["crypto.lightning.payment.form"].create(
-            {
-                "address_id": self.id,
-            }
+            {"address_id": self.id}
         )
         return {
             "type": "ir.actions.act_window",

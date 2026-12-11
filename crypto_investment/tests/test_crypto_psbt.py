@@ -11,12 +11,7 @@ class TestCryptoPsbt(TransactionCase):
         self.btc = self.env["res.currency"].search([("name", "=", "BTC")], limit=1)
         if not self.btc:
             self.btc = self.env["res.currency"].create(
-                {
-                    "name": "BTC",
-                    "symbol": "₿",
-                    "rounding": 0.000001,
-                    "decimal_places": 8,
-                }
+                {"name": "BTC", "symbol": "₿", "rounding": 1e-06, "decimal_places": 8}
             )
         self.thb = self.env.ref("base.THB")
         self.env.company.currency_id = self.env.ref("base.USD")
@@ -29,18 +24,17 @@ class TestCryptoPsbt(TransactionCase):
         self.env["res.currency.rate"].create(
             {
                 "currency_id": self.thb.id,
-                "rate": 40.0,  # 1 USD = 40 THB
+                "rate": 40.0,
                 "company_id": self.env.company.id,
             }
         )
         self.env["res.currency.rate"].create(
             {
                 "currency_id": self.btc.id,
-                "rate": 0.00002,  # 1 USD = 0.00002 BTC => 1 BTC = 50,000 USD => 2,000,000 THB
+                "rate": 2e-05,
                 "company_id": self.env.company.id,
             }
         )
-
         self.xpub = self.env["crypto.investment.xpub"].create(
             {
                 "name": "Test Nunchuk",
@@ -71,14 +65,14 @@ class TestCryptoPsbt(TransactionCase):
                 "txid": "a" * 64,
                 "vout": 0,
                 "address": "bc1qa",
-                "amount_sat": 1_000_000,
+                "amount_sat": 1000000,
                 "scriptPubKey": "0014" + "00" * 20,
-            },
+            }
         ]
-        selected, fee_sat, change_sat = psbt._select_utxos(utxos, 600_000, 2.0)
+        selected, fee_sat, change_sat = psbt._select_utxos(utxos, 600000, 2.0)
         self.assertEqual(len(selected), 1)
         self.assertGreater(fee_sat, 0)
-        self.assertEqual(change_sat, 1_000_000 - 600_000 - fee_sat)
+        self.assertEqual(change_sat, 1000000 - 600000 - fee_sat)
 
     def test_select_utxos_insufficient(self):
         psbt = self._make_psbt(fee_rate_sat_vb=2.0)
@@ -87,12 +81,12 @@ class TestCryptoPsbt(TransactionCase):
                 "txid": "a" * 64,
                 "vout": 0,
                 "address": "bc1qa",
-                "amount_sat": 1_000,
+                "amount_sat": 1000,
                 "scriptPubKey": "0014" + "00" * 20,
-            },
+            }
         ]
         with self.assertRaises(UserError):
-            psbt._select_utxos(utxos, 600_000, 2.0)
+            psbt._select_utxos(utxos, 600000, 2.0)
 
     def test_generate_psbt_uses_python_builder(self):
         psbt = self._make_psbt(fee_rate_sat_vb=1.0)
@@ -105,21 +99,24 @@ class TestCryptoPsbt(TransactionCase):
                 "scriptPubKey": "0014" + "11" * 20,
             }
         ]
-        with patch.object(
-            type(self.env["crypto.bitcoin.core"]),
-            "list_unspent",
-            return_value=fake_utxos,
-        ), patch.object(
-            type(psbt),
-            "_get_xpub_addresses",
-            return_value=["bc1qexampleaddress0000000000000000000000"],
-        ), patch.object(
-            type(psbt),
-            "_build_psbt",
-            return_value=("cHNidP8BAHE=", {"inputs": 1, "outputs": 2}),
-        ) as mock_build:
+        with (
+            patch.object(
+                type(self.env["crypto.bitcoin.core"]),
+                "list_unspent",
+                return_value=fake_utxos,
+            ),
+            patch.object(
+                type(psbt),
+                "_get_xpub_addresses",
+                return_value=["bc1qexampleaddress0000000000000000000000"],
+            ),
+            patch.object(
+                type(psbt),
+                "_build_psbt",
+                return_value=("cHNidP8BAHE=", {"inputs": 1, "outputs": 2}),
+            ) as mock_build,
+        ):
             psbt.action_generate_psbt()
-
         self.assertEqual(psbt.state, "generated")
         self.assertAlmostEqual(psbt.amount_btc, 0.006, places=8)
         self.assertEqual(psbt.psbt_base64, "cHNidP8BAHE=")
@@ -143,23 +140,24 @@ class TestCryptoPsbt(TransactionCase):
                 "txid": txid,
                 "vout": 1,
                 "address": destination,
-                "amount_sat": 1_000_000,
+                "amount_sat": 1000000,
                 "scriptPubKey": "0014" + "11" * 20,
             }
         ]
-        with patch.object(
-            type(psbt), "_get_change_address", return_value=(destination, 0)
-        ), patch.object(type(psbt), "_add_bip32_derivation"), patch.object(
-            type(psbt), "_add_output_bip32_derivation"
+        with (
+            patch.object(
+                type(psbt), "_get_change_address", return_value=(destination, 0)
+            ),
+            patch.object(type(psbt), "_add_bip32_derivation"),
+            patch.object(type(psbt), "_add_output_bip32_derivation"),
         ):
             psbt_b64, _decoded = psbt._build_psbt(
                 selected=selected,
                 destination=destination,
-                send_sat=600_000,
-                change_sat=399_000,
-                fee_sat=1_000,
+                send_sat=600000,
+                change_sat=399000,
+                fee_sat=1000,
             )
-
         parsed = embit_psbt.PSBT.from_string(psbt_b64)
         self.assertEqual(bytes(parsed.tx.vin[0].txid).hex(), txid)
         self.assertEqual(parsed.tx.vin[0].vout, 1)
@@ -186,21 +184,24 @@ class TestCryptoPsbt(TransactionCase):
                 "scriptPubKey": "0014" + "22" * 20,
             }
         ]
-        with patch.object(
-            type(self.env["crypto.bitcoin.core"]),
-            "list_unspent",
-            return_value=fake_utxos,
-        ), patch.object(
-            type(self.env["crypto.investment.psbt"]),
-            "_get_xpub_addresses",
-            return_value=["bc1qexampleaddress0000000000000000000000"],
-        ), patch.object(
-            type(self.env["crypto.investment.psbt"]),
-            "_build_psbt",
-            return_value=("cHNidP8BAHE=", {"inputs": 1}),
+        with (
+            patch.object(
+                type(self.env["crypto.bitcoin.core"]),
+                "list_unspent",
+                return_value=fake_utxos,
+            ),
+            patch.object(
+                type(self.env["crypto.investment.psbt"]),
+                "_get_xpub_addresses",
+                return_value=["bc1qexampleaddress0000000000000000000000"],
+            ),
+            patch.object(
+                type(self.env["crypto.investment.psbt"]),
+                "_build_psbt",
+                return_value=("cHNidP8BAHE=", {"inputs": 1}),
+            ),
         ):
             self.env["crypto.investment.psbt.schedule"].cron_generate_scheduled_psbts()
-
         today = fields.Date.context_today(self.env["crypto.investment.psbt.schedule"])
         self.assertEqual(schedule.last_run, today)
         self.assertEqual(schedule.next_run.isoformat(), "2027-01-01")

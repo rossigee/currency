@@ -1,8 +1,3 @@
-# Copyright 2008-2016 Camptocamp
-# Copyright 2019 Brainbean Apps (https://brainbeanapps.com)
-# Copyright 2020 CorporateHub (https://corporatehub.eu)
-# License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
-
 {
     "name": "Currency Rate Update",
     "version": "19.0.1.0.1",

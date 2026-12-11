@@ -6,7 +6,6 @@ need code changes to tune address-derivation behaviour.
 
 DEFAULT_GAP_LIMIT = 20
 DEFAULT_MAX_DERIVATION_COUNT = 50
-
 PARAM_GAP_LIMIT = "crypto.investment.gap_limit"
 PARAM_MAX_DERIVATION_COUNT = "crypto.investment.max_derivation_count"
 

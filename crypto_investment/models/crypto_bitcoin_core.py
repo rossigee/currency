@@ -9,29 +9,25 @@ import logging
 import os
 
 import requests
-from odoo import _, api, models
-from odoo.exceptions import UserError, ValidationError
 from requests.auth import HTTPBasicAuth
 
-_logger = logging.getLogger(__name__)
+from odoo import api, models
+from odoo.exceptions import UserError, ValidationError
 
+_logger = logging.getLogger(__name__)
 READ_RPC_ALLOWLIST = {
-    # Node/index readiness
     "getblockchaininfo",
     "getnetworkinfo",
     "getindexinfo",
     "getmempoolinfo",
     "uptime",
-    # Chain reads
     "getbestblockhash",
     "getblockhash",
     "getblockheader",
     "getblock",
     "getrawtransaction",
-    # Descriptor / address derivation (read-only)
     "getdescriptorinfo",
     "deriveaddresses",
-    # Wallet reads (watch-only wallet expected)
     "getwalletinfo",
     "listwallets",
     "listdescriptors",
@@ -42,7 +38,6 @@ READ_RPC_ALLOWLIST = {
     "scantxoutset",
     "estimatesmartfee",
 }
-
 MUTATING_RPC_DENYLIST = {
     "sendrawtransaction",
     "sendtoaddress",
@@ -97,7 +92,9 @@ class CryptoBitcoinCore(models.AbstractModel):
         )
         if not url:
             raise UserError(
-                _("Bitcoin Core RPC URL is not configured (crypto.bitcoin_core.url).")
+                self.env._(
+                    "Bitcoin Core RPC URL is not configured (crypto.bitcoin_core.url)."
+                )
             )
         return {
             "url": url.rstrip("/"),
@@ -112,13 +109,14 @@ class CryptoBitcoinCore(models.AbstractModel):
     def _rpc_call(self, method, params=None, wallet=None, allow_mutating=False):
         if method in MUTATING_RPC_DENYLIST:
             raise ValidationError(
-                _("Bitcoin Core RPC method %s is not allowed.") % method
+                self.env._("Bitcoin Core RPC method %s is not allowed.", method)
             )
         if not allow_mutating and method not in READ_RPC_ALLOWLIST:
             raise ValidationError(
-                _("Bitcoin Core RPC method %s is not in the read allowlist.") % method
+                self.env._(
+                    "Bitcoin Core RPC method %s is not in the read allowlist.", method
+                )
             )
-
         cfg = self._get_config()
         wallet_name = wallet if wallet is not None else cfg["wallet"]
         base_url = cfg["url"]
@@ -126,7 +124,6 @@ class CryptoBitcoinCore(models.AbstractModel):
         auth = None
         if cfg["rpc_user"] or cfg["rpc_password"]:
             auth = HTTPBasicAuth(cfg["rpc_user"], cfg["rpc_password"])
-
         payload = {
             "jsonrpc": "1.0",
             "id": "odoo-crypto-bitcoin-core",
@@ -140,24 +137,35 @@ class CryptoBitcoinCore(models.AbstractModel):
         except requests.RequestException as exc:
             _logger.warning("Bitcoin Core RPC %s failed: %s", method, exc)
             raise UserError(
-                _("Bitcoin Core RPC %s failed: %s") % (method, exc)
+                self.env._(
+                    "Bitcoin Core RPC %(method)s failed: %(error)s",
+                    method=method,
+                    error=exc,
+                )
             ) from exc
-
         if resp.status_code >= 400:
             body = resp.text[:500]
             raise UserError(
-                _("Bitcoin Core RPC %s returned %s: %s")
-                % (method, resp.status_code, body)
+                self.env._(
+                    "Bitcoin Core RPC %(method)s returned %(status)s: %(body)s",
+                    method=method,
+                    status=resp.status_code,
+                    body=body,
+                )
             )
         try:
             data = resp.json()
         except ValueError as exc:
             raise UserError(
-                _("Bitcoin Core RPC %s returned invalid JSON") % method
+                self.env._("Bitcoin Core RPC %s returned invalid JSON", method)
             ) from exc
         if data.get("error"):
             raise UserError(
-                _("Bitcoin Core RPC %s error: %s") % (method, data["error"])
+                self.env._(
+                    "Bitcoin Core RPC %(method)s error: %(error)s",
+                    method=method,
+                    error=data["error"],
+                )
             )
         return data.get("result")
 
@@ -261,41 +269,47 @@ class CryptoBitcoinCore(models.AbstractModel):
         expected = cfg["network"]
         if expected and chain != expected:
             raise UserError(
-                _("Bitcoin Core chain %s does not match configured network %s.")
-                % (chain, expected)
+                self.env._(
+                    "Bitcoin Core chain %(chain)s does not match configured network %(expected)s.",
+                    chain=chain,
+                    expected=expected,
+                )
             )
         if info.get("initialblockdownload"):
-            raise UserError(_("Bitcoin Core is in initial block download."))
+            raise UserError(self.env._("Bitcoin Core is in initial block download."))
         if info.get("blocks", 0) <= 0:
-            raise UserError(_("Bitcoin Core has no blocks."))
+            raise UserError(self.env._("Bitcoin Core has no blocks."))
         if info.get("verificationprogress", 0) < 0.999999:
             raise UserError(
-                _("Bitcoin Core verification progress is not complete: %s")
-                % info.get("verificationprogress")
+                self.env._(
+                    "Bitcoin Core verification progress is not complete: %s",
+                    info.get("verificationprogress"),
+                )
             )
-
         index_info = self.get_index_info()
         for index_name in required_indexes:
             state = index_info.get(index_name, {})
             if not state.get("synced"):
-                raise UserError(_("Bitcoin Core index %s is not synced.") % index_name)
-
+                raise UserError(
+                    self.env._("Bitcoin Core index %s is not synced.", index_name)
+                )
         wallet_info = None
         if require_wallet or cfg.get("wallet"):
             wallets = self.list_wallets()
             if cfg.get("wallet") and cfg["wallet"] not in wallets:
                 raise UserError(
-                    _("Configured Bitcoin Core wallet %s is not loaded.")
-                    % cfg["wallet"]
+                    self.env._(
+                        "Configured Bitcoin Core wallet %s is not loaded.",
+                        cfg["wallet"],
+                    )
                 )
             wallet_info = self.get_wallet_info() if cfg.get("wallet") else None
-            if require_wallet and not wallet_info:
+            if require_wallet and (not wallet_info):
                 raise UserError(
-                    _(
+                    self.env._(
                         "Bitcoin Core watch-only wallet is required but not configured/loaded."
                     )
                 )
-
         return {
             "chain": chain,
             "blocks": info.get("blocks"),
@@ -313,7 +327,7 @@ class CryptoBitcoinCore(models.AbstractModel):
         """Verify derived addresses against Bitcoin Core deriveaddresses."""
         info = self.get_descriptor_info(descriptor)
         if not info.get("isvalid"):
-            raise UserError(_("Descriptor is invalid: %s") % info)
+            raise UserError(self.env._("Descriptor is invalid: %s", info))
         derived = self.derive_addresses(descriptor, range_spec=range_spec)
         expected = list(expected_addresses)
         if len(derived) != len(expected):
@@ -323,7 +337,7 @@ class CryptoBitcoinCore(models.AbstractModel):
                 "derived": derived,
                 "expected": expected,
             }
-        for d, e in zip(derived, expected):
+        for d, e in zip(derived, expected, strict=False):
             if d != e:
                 return {
                     "ok": False,

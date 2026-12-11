@@ -1,6 +1,3 @@
-# Copyright 2025 Ross Golder
-# License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl.html).
-
 from odoo import api, fields, models
 
 
@@ -8,11 +5,8 @@ class CryptoLightningMacaroonPermission(models.Model):
     _name = "crypto.lightning.macaroon.permission"
     _description = "Lightning Macaroon Permission"
     _order = "service, permission"
-
     service_provider_id = fields.Many2one(
-        "crypto.lightning.service.provider",
-        required=True,
-        ondelete="cascade",
+        "crypto.lightning.service.provider", required=True, ondelete="cascade"
     )
     service = fields.Char(required=True)
     permission = fields.Char(required=True)
