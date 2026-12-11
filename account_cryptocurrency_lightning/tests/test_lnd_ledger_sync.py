@@ -196,7 +196,7 @@ class TestLndLedgerSync(TransactionCase):
             {
                 "name": "Lightning User",
                 "login": "lightning_user_test",
-                "groups_id": [
+                "group_ids": [
                     (
                         6,
                         0,

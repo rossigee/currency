@@ -1,38 +1,39 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <odoo>
-    <!-- Bitcoin Operations Security Groups -->
+    <!-- Bitcoin Operations Security Groups (Odoo 19 privilege_id) -->
 
-    <!-- Basic Bitcoin Operations Group -->
-    <record id="group_bitcoin_user" model="res.groups">
-        <field name="name">Bitcoin Operations / User</field>
+    <record id="res_groups_privilege_bitcoin" model="res.groups.privilege">
+        <field name="name">Bitcoin Operations</field>
         <field name="category_id" ref="base.module_category_accounting" />
+    </record>
+
+    <record id="group_bitcoin_user" model="res.groups">
+        <field name="name">User</field>
+        <field name="privilege_id" ref="res_groups_privilege_bitcoin" />
         <field
             name="comment"
         >Access to basic Bitcoin functionality including private keys, accounts, and single-signature operations.</field>
     </record>
 
-    <!-- Advanced Bitcoin Operations Group -->
     <record id="group_bitcoin_advanced" model="res.groups">
-        <field name="name">Bitcoin Operations / Advanced</field>
-        <field name="category_id" ref="base.module_category_accounting" />
+        <field name="name">Advanced</field>
+        <field name="privilege_id" ref="res_groups_privilege_bitcoin" />
         <field name="implied_ids" eval="[(4, ref('group_bitcoin_user'))]" />
         <field
             name="comment"
         >Access to advanced Bitcoin functionality including multisig operations, complex derivations, and wallet management.</field>
     </record>
 
-    <!-- Bitcoin Manager Group -->
     <record id="group_bitcoin_manager" model="res.groups">
-        <field name="name">Bitcoin Operations / Manager</field>
-        <field name="category_id" ref="base.module_category_accounting" />
+        <field name="name">Manager</field>
+        <field name="privilege_id" ref="res_groups_privilege_bitcoin" />
         <field name="implied_ids" eval="[(4, ref('group_bitcoin_advanced'))]" />
         <field
             name="comment"
         >Full access to all Bitcoin functionality including system configuration, vault management, and user permissions.</field>
     </record>
 
-    <!-- Add default users to basic group (optional - can be commented out) -->
     <record id="base.user_admin" model="res.users">
-        <field name="groups_id" eval="[(4, ref('group_bitcoin_manager'))]" />
+        <field name="group_ids" eval="[(4, ref('group_bitcoin_manager'))]" />
     </record>
 </odoo>
