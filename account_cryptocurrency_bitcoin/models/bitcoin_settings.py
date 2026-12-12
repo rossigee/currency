@@ -44,7 +44,6 @@ class BitcoinSettings(models.Model):
             ("connected", "Connected"),
             ("failed", "Connection Failed"),
         ],
-        string="Bitcoin Core Status",
         default="untested",
         readonly=True,
     )
@@ -69,7 +68,6 @@ class BitcoinSettings(models.Model):
             ("connected", "Connected"),
             ("failed", "Connection Failed"),
         ],
-        string="Electrum Status",
         default="untested",
         readonly=True,
     )
