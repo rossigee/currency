@@ -6,7 +6,7 @@
         <field name="model">queue.job</field>
         <field name="inherit_id" ref="queue_job.view_queue_job_tree" />
         <field name="arch" type="xml">
-            <xpath expr="//tree" position="attributes">
+            <xpath expr="//list" position="attributes">
                 <attribute name="create">false</attribute>
                 <attribute name="decoration-success">state == 'done'</attribute>
                 <attribute name="decoration-danger">state == 'failed'</attribute>
