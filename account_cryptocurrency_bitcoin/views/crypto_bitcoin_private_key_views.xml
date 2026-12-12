@@ -309,7 +309,7 @@
                     name="imported"
                     domain="[('key_source', 'in', ['mnemonic', 'xprv'])]"
                 />
-                <group expand="0" string="Group By">
+                <group>
                     <filter
                         string="Key Source"
                         name="group_by_source"

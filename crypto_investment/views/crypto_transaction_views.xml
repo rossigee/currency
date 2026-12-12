@@ -127,7 +127,7 @@
                     string="WoS Lightning"
                     domain="[('source', '=', 'wos_lightning')]"
                 />
-                <group expand="0" string="Group By">
+                <group>
                     <filter
                         name="group_sync_state"
                         string="Sync State"

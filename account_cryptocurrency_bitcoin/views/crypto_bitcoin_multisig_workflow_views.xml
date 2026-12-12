@@ -373,7 +373,7 @@
                     name="expiring"
                     domain="[('expiry_date', '&lt;=', (context_today() + relativedelta(days=2)).strftime('%Y-%m-%d'))]"
                 />
-                <group expand="0" string="Group By">
+                <group>
                     <filter
                         string="State"
                         name="group_state"

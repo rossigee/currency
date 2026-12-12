@@ -288,7 +288,7 @@
                     domain="['|', ('cron_expression', '=', '* * * * *'), ('cron_expression', 'ilike', '*/[1-5] * * * *')]"
                 />
 
-                <group expand="0" string="Group By">
+                <group>
                     <filter
                         name="group_state"
                         string="Status"

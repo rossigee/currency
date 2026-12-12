@@ -508,7 +508,7 @@
                     name="recent_alerts"
                     domain="[('last_alert_date', '>=', (datetime.datetime.now() - datetime.timedelta(days=7)).strftime('%Y-%m-%d'))]"
                 />
-                <group expand="0" string="Group By">
+                <group>
                     <filter
                         string="Priority"
                         name="group_priority"
@@ -578,7 +578,7 @@
                     name="week"
                     domain="[('alert_date', '>=', (datetime.datetime.now() - datetime.timedelta(days=7)).strftime('%Y-%m-%d'))]"
                 />
-                <group expand="0" string="Group By">
+                <group>
                     <filter
                         string="Alert Type"
                         name="group_type"
