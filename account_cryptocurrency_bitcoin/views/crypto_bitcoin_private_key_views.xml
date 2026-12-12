@@ -115,13 +115,13 @@
                                 readonly="1"
                                 nolabel="1"
                             >
-                                <tree create="false" delete="false">
+                                <list create="false" delete="false">
                                     <field name="name" />
                                     <field name="partner_id" />
                                     <field name="account_index" />
                                     <field name="derivation_path" />
                                     <field name="fingerprint" />
-                                </tree>
+                                </list>
                             </field>
                         </page>
 
@@ -151,7 +151,7 @@
                                 readonly="1"
                                 nolabel="1"
                             >
-                                <tree create="false" delete="false">
+                                <list create="false" delete="false">
                                     <field name="name" />
                                     <field name="account_index" />
                                     <field name="script_type" />
@@ -159,7 +159,7 @@
                                     <field name="multisig_wallet_id" />
                                     <field name="derivation_path" />
                                     <field name="fingerprint" />
-                                </tree>
+                                </list>
                             </field>
                         </page>
 
@@ -277,12 +277,12 @@
         <field name="name">crypto.bitcoin.private.key.tree</field>
         <field name="model">crypto.bitcoin.private.key</field>
         <field name="arch" type="xml">
-            <tree create="false">
+            <list create="false">
                 <field name="name" />
                 <field name="owner_id" />
                 <field name="key_source" />
                 <field name="public_key_id" />
-            </tree>
+            </list>
         </field>
     </record>
 
@@ -336,7 +336,7 @@
     <record id="crypto_bitcoin_private_key_action" model="ir.actions.act_window">
         <field name="name">Bitcoin Private Keys</field>
         <field name="res_model">crypto.bitcoin.private.key</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">list,form</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
                     Create your first Bitcoin private key!

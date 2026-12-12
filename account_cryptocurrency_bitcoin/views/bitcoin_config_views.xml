@@ -5,7 +5,7 @@
         <field name="name">bitcoin.node.config.tree</field>
         <field name="model">bitcoin.node.config</field>
         <field name="arch" type="xml">
-            <tree default_order="sequence, name">
+            <list default_order="sequence, name">
                 <field name="sequence" widget="handle" />
                 <field name="display_name" />
                 <field name="rpc_host" />
@@ -28,7 +28,7 @@
                     class="btn-sm btn-secondary"
                     icon="fa-plug"
                 />
-            </tree>
+            </list>
         </field>
     </record>
 
@@ -138,7 +138,7 @@
         <field name="name">electrum.server.config.tree</field>
         <field name="model">electrum.server.config</field>
         <field name="arch" type="xml">
-            <tree default_order="sequence, name">
+            <list default_order="sequence, name">
                 <field name="sequence" widget="handle" />
                 <field name="display_name" />
                 <field name="host" />
@@ -163,7 +163,7 @@
                     class="btn-sm btn-secondary"
                     icon="fa-plug"
                 />
-            </tree>
+            </list>
         </field>
     </record>
 
@@ -269,7 +269,7 @@
     <record id="bitcoin_node_config_action" model="ir.actions.act_window">
         <field name="name">Bitcoin Core Nodes</field>
         <field name="res_model">bitcoin.node.config</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">list,form</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
                     Configure Bitcoin Core Nodes
@@ -284,7 +284,7 @@
     <record id="electrum_server_config_action" model="ir.actions.act_window">
         <field name="name">Electrum Servers</field>
         <field name="res_model">electrum.server.config</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">list,form</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
                     Configure Electrum Servers

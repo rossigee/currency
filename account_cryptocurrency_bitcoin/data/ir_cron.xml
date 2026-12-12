@@ -9,7 +9,6 @@
         <field name="user_id" ref="base.user_root" />
         <field name="interval_number">1</field>
         <field name="interval_type">days</field>
-        <field name="numbercall">-1</field>
         <field name="active" eval="True" />
     </record>
 
@@ -22,7 +21,6 @@
         <field name="user_id" ref="base.user_root" />
         <field name="interval_number">15</field>
         <field name="interval_type">minutes</field>
-        <field name="numbercall">-1</field>
         <field name="active" eval="True" />
     </record>
 
@@ -35,7 +33,6 @@
         <field name="user_id" ref="base.user_root" />
         <field name="interval_number">1</field>
         <field name="interval_type">days</field>
-        <field name="numbercall">-1</field>
         <field name="active" eval="False" />
     </record>
 
@@ -57,7 +54,7 @@
     <record id="crypto_bitcoin_balance_monitor_action" model="ir.actions.act_window">
         <field name="name">Balance Monitors</field>
         <field name="res_model">crypto.bitcoin.balance.monitor</field>
-        <field name="view_mode">tree,kanban,form</field>
+        <field name="view_mode">list,kanban,form</field>
         <field name="context">{'search_default_active': 1}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
@@ -88,7 +85,7 @@
     <record id="crypto_bitcoin_balance_alert_action" model="ir.actions.act_window">
         <field name="name">Balance Alerts</field>
         <field name="res_model">crypto.bitcoin.balance.alert</field>
-        <field name="view_mode">tree</field>
+        <field name="view_mode">list</field>
         <field name="context">{'search_default_unacknowledged': 1}</field>
     </record>
 
@@ -96,6 +93,6 @@
     <record id="crypto_bitcoin_balance_history_action" model="ir.actions.act_window">
         <field name="name">Balance History</field>
         <field name="res_model">crypto.bitcoin.balance.history</field>
-        <field name="view_mode">tree,graph</field>
+        <field name="view_mode">list,graph</field>
     </record>
 </odoo>

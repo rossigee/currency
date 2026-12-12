@@ -202,7 +202,7 @@
         <field name="name">crypto.bitcoin.public.key.tree</field>
         <field name="model">crypto.bitcoin.public.key</field>
         <field name="arch" type="xml">
-            <tree>
+            <list>
                 <field name="name" />
                 <field name="key_type" />
                 <field name="derivation_path" />
@@ -210,14 +210,14 @@
                 <field name="vault_status" />
                 <field name="partner_id" />
                 <field name="owner_id" />
-            </tree>
+            </list>
         </field>
     </record>
 
     <record id="crypto_bitcoin_public_key_action" model="ir.actions.act_window">
         <field name="name">Bitcoin Public Keys</field>
         <field name="res_model">crypto.bitcoin.public.key</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">list,form</field>
         <field name="context">{'default_create_action': 'wizard'}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">

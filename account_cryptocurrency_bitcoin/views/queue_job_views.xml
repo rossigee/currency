@@ -134,13 +134,13 @@
     <record id="bitcoin_queue_job_action" model="ir.actions.act_window">
         <field name="name">Bitcoin Job Queue</field>
         <field name="res_model">queue.job</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">list,form</field>
         <field name="domain">[('func_string', 'ilike', 'bitcoin')]</field>
         <field name="context">{}</field>
         <field
             name="view_ids"
             eval="[(5, 0, 0),
-                                          (0, 0, {'view_mode': 'tree', 'view_id': ref('bitcoin_queue_job_tree_view')}),
+                                          (0, 0, {'view_mode': 'list', 'view_id': ref('bitcoin_queue_job_tree_view')}),
                                           (0, 0, {'view_mode': 'form', 'view_id': ref('bitcoin_queue_job_form_view')})]"
         />
         <field name="help" type="html">

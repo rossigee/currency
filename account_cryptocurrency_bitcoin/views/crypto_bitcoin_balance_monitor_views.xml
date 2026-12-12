@@ -5,7 +5,7 @@
         <field name="name">crypto.bitcoin.balance.monitor.tree</field>
         <field name="model">crypto.bitcoin.balance.monitor</field>
         <field name="arch" type="xml">
-            <tree
+            <list
                 decoration-danger="priority == 'critical'"
                 decoration-warning="priority == 'high'"
                 decoration-muted="not active"
@@ -31,7 +31,7 @@
                     icon="fa-refresh"
                     class="btn-sm"
                 />
-            </tree>
+            </list>
         </field>
     </record>
 
@@ -275,7 +275,7 @@
 
                         <page string="Recent Alerts">
                             <field name="alert_history_ids" nolabel="1">
-                                <tree create="false" delete="false">
+                                <list create="false" delete="false">
                                     <field name="alert_date" />
                                     <field name="alert_type" widget="badge" />
                                     <field name="message" />
@@ -288,17 +288,17 @@
                                         class="btn-sm btn-secondary"
                                         invisible="acknowledged"
                                     />
-                                </tree>
+                                </list>
                             </field>
                         </page>
 
                         <page string="Balance History">
                             <field name="balance_history_ids" nolabel="1">
-                                <tree create="false" delete="false">
+                                <list create="false" delete="false">
                                     <field name="check_date" />
                                     <field name="balance" />
                                     <field name="notes" />
-                                </tree>
+                                </list>
                                 <graph string="Balance Over Time" type="line">
                                     <field name="check_date" type="row" />
                                     <field name="balance" type="measure" />
@@ -408,12 +408,12 @@
         <field name="name">crypto.bitcoin.balance.history.tree</field>
         <field name="model">crypto.bitcoin.balance.history</field>
         <field name="arch" type="xml">
-            <tree create="false" delete="false">
+            <list create="false" delete="false">
                 <field name="check_date" />
                 <field name="monitor_id" />
                 <field name="balance" />
                 <field name="notes" />
-            </tree>
+            </list>
         </field>
     </record>
 
@@ -434,7 +434,7 @@
         <field name="name">crypto.bitcoin.balance.alert.tree</field>
         <field name="model">crypto.bitcoin.balance.alert</field>
         <field name="arch" type="xml">
-            <tree
+            <list
                 decoration-danger="alert_type == 'critical'"
                 decoration-warning="alert_type in ['low', 'velocity']"
                 decoration-success="alert_type == 'high'"
@@ -453,7 +453,7 @@
                     class="btn-sm btn-secondary"
                     invisible="acknowledged"
                 />
-            </tree>
+            </list>
         </field>
     </record>
 

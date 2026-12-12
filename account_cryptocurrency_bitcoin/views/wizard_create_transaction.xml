@@ -48,11 +48,11 @@
                                 </div>
 
                             <field name="output_line_ids" nolabel="1">
-                                <tree editable="bottom" create="true" delete="true">
+                                <list editable="bottom" create="true" delete="true">
                                     <field name="recipient_address" required="1" />
                                     <field name="amount_btc" sum="Total BTC" />
                                     <field name="description" />
-                                </tree>
+                                </list>
                             </field>
                         </page>
 

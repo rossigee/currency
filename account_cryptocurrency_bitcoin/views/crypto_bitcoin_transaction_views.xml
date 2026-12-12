@@ -144,24 +144,24 @@
                                 </div>
 
                             <field name="output_line_ids" nolabel="1">
-                                <tree create="false" delete="false" edit="false">
+                                <list create="false" delete="false" edit="false">
                                     <field name="sequence" />
                                     <field name="address" readonly="1" />
                                     <field name="amount" />
                                     <field name="description" />
-                                </tree>
+                                </list>
                             </field>
 
                             <div invisible="input_line_ids in []">
                                 <separator string="Inputs (for reference)" />
                                 <field name="input_line_ids" nolabel="1">
-                                    <tree create="false" delete="false" edit="false">
+                                    <list create="false" delete="false" edit="false">
                                         <field name="sequence" />
                                         <field name="prev_tx_hash" />
                                         <field name="prev_output_index" />
                                         <field name="amount" />
                                         <field name="description" />
-                                    </tree>
+                                    </list>
                                 </field>
                             </div>
                         </page>
@@ -183,7 +183,7 @@
         <field name="name">crypto.bitcoin.transaction.tree</field>
         <field name="model">crypto.bitcoin.transaction</field>
         <field name="arch" type="xml">
-            <tree create="false">
+            <list create="false">
                 <field name="date" />
                 <field name="imported_date" optional="hide" />
                 <field name="multisig_wallet_id" />
@@ -204,12 +204,12 @@
                 <field name="tx_hash_display" string="Transaction Hash" />
                 <field name="tx_hash" invisible="1" />
                 <field name="created_by_id" />
-            </tree>
+            </list>
         </field>
     </record>
     <record id="crypto_bitcoin_transaction_action" model="ir.actions.act_window">
         <field name="name">Bitcoin Transactions</field>
         <field name="res_model">crypto.bitcoin.transaction</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">list,form</field>
     </record>
 </odoo>

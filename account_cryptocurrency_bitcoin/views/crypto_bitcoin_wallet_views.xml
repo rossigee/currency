@@ -25,7 +25,7 @@
                     <notebook>
                         <page string="Addresses">
                             <field name="address_ids">
-                                <tree create="true" delete="true">
+                                <list create="true" delete="true">
                                     <field name="address" readonly="1" />
                                     <field name="label" readonly="1" optional="show" />
                                     <field name="type" readonly="1" optional="show" />
@@ -45,7 +45,7 @@
                                         optional="show"
                                     />
                                     <field name="used" readonly="1" optional="hide" />
-                                </tree>
+                                </list>
                             </field>
                         </page>
                         <page string="Transactions">
@@ -56,7 +56,7 @@
 
                             <separator />
                             <field name="sent_tx_ids">
-                                <tree>
+                                <list>
                                     <field name="date" />
                                     <field
                                         name="tx_hash_display"
@@ -66,12 +66,12 @@
                                     <field name="fee" />
                                     <field name="confirmations" />
                                     <field name="status" />
-                                </tree>
+                                </list>
                             </field>
 
                             <separator />
                             <field name="rcvd_tx_ids">
-                                <tree>
+                                <list>
                                     <field name="date" />
                                     <field
                                         name="tx_hash_display"
@@ -81,7 +81,7 @@
                                     <field name="fee" />
                                     <field name="confirmations" />
                                     <field name="status" />
-                                </tree>
+                                </list>
                             </field>
                         </page>
                         <page string="Notes">
@@ -98,16 +98,16 @@
         <field name="name">crypto.bitcoin.wallet.tree</field>
         <field name="model">crypto.bitcoin.wallet</field>
         <field name="arch" type="xml">
-            <tree>
+            <list>
                 <field name="name" />
                 <field name="owner_id" />
-            </tree>
+            </list>
         </field>
     </record>
 
     <record id="crypto_bitcoin_wallet_action" model="ir.actions.act_window">
         <field name="name">Bitcoin Wallets</field>
         <field name="res_model">crypto.bitcoin.wallet</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">list,form</field>
     </record>
 </odoo>
