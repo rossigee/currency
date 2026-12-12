@@ -1,6 +1,6 @@
 {
     "name": "Account Management Tools for Lightning",
-    "version": "19.0.2.0.0",
+    "version": "19.0.2.0.1",
     "category": "Account",
     "author": "Ross Golder, Odoo Community Association (OCA)",
     "website": "https://github.com/OCA/currency",
