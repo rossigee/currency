@@ -16,9 +16,10 @@ _logger = logging.getLogger(__name__)
 class CryptoBitcoinPrivateKey(models.Model):
     _name = "crypto.bitcoin.private.key"
     _description = "Crypto Bitcoin Private Key"
-    _sql_constraints = [
-        ("token_uuid_unique", "unique(token_uuid)", "Token UUID must be unique")
-    ]
+    _token_uuid_unique = models.Constraint(
+        "UNIQUE(token_uuid)",
+        "Token UUID must be unique",
+    )
     name = fields.Char(required=True)
     token_uuid = fields.Char(
         string="Token UUID",

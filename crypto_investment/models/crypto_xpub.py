@@ -15,9 +15,10 @@ _logger = logging.getLogger(__name__)
 class CryptoInvestmentXpub(models.Model):
     _name = "crypto.investment.xpub"
     _description = "Crypto Investment XPUB"
-    _sql_constraints = [
-        ("token_uuid_unique", "unique(token_uuid)", "Token UUID must be unique")
-    ]
+    _token_uuid_unique = models.Constraint(
+        "UNIQUE(token_uuid)",
+        "Token UUID must be unique",
+    )
     name = fields.Char(required=True)
     token_uuid = fields.Char(
         string="Token UUID",

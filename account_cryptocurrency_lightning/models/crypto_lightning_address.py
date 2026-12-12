@@ -5,13 +5,10 @@ class CryptoLightningAddress(models.Model):
     _name = "crypto.lightning.address"
     _description = "Lightning Address"
     _inherit = ["mail.thread", "mail.activity.mixin"]
-    _sql_constraints = [
-        (
-            "unique_lightning_address",
-            "unique(address)",
-            "Lightning address must be unique",
-        )
-    ]
+    _unique_lightning_address = models.Constraint(
+        "UNIQUE(address)",
+        "Lightning address must be unique",
+    )
     owner_id = fields.Many2one("res.partner")
     address = fields.Char(string="Lightning Address", required=True)
     active = fields.Boolean(default=True)

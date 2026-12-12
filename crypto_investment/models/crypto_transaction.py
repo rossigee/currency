@@ -6,13 +6,10 @@ class CryptoInvestmentTransaction(models.Model):
     _name = "crypto.investment.transaction"
     _description = "Crypto Investment Transaction"
     _order = "timestamp desc"
-    _sql_constraints = [
-        (
-            "source_ref_uniq",
-            "unique(source, source_ref)",
-            "Crypto transaction source reference must be unique per source.",
-        )
-    ]
+    _source_ref_uniq = models.Constraint(
+        "UNIQUE(source, source_ref)",
+        "Crypto transaction source reference must be unique per source.",
+    )
     name = fields.Char(string="Transaction ID", compute="_compute_name", store=True)
     asset_id = fields.Many2one("crypto.investment.asset", string="Asset", required=True)
     transaction_type = fields.Selection(

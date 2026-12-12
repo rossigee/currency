@@ -16,9 +16,10 @@ _logger = logging.getLogger(__name__)
 class CryptoLightningServiceProvider(models.Model):
     _name = "crypto.lightning.service.provider"
     _description = "Lightning Service Provider"
-    _sql_constraints = [
-        ("token_uuid_unique", "unique(token_uuid)", "Token UUID must be unique")
-    ]
+    _token_uuid_unique = models.Constraint(
+        "UNIQUE(token_uuid)",
+        "Token UUID must be unique",
+    )
     name = fields.Char(required=True)
     rest_url = fields.Char(string="REST URL")
     macaroon = fields.Char(

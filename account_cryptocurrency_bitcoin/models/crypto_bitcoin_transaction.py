@@ -117,7 +117,9 @@ class CryptoBitcoinTransaction(models.Model):
         string="PSBT Summary", compute="_compute_psbt_summary", store=False
     )
     tx_hash_display = fields.Char(
-        string="Transaction Hash", compute="_compute_tx_hash_display", store=False
+        string="Short Transaction Hash",
+        compute="_compute_tx_hash_display",
+        store=False,
     )
     inputs = fields.Char(
         string="Legacy Inputs", compute="_compute_legacy_fields", store=False

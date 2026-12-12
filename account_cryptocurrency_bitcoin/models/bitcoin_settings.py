@@ -44,11 +44,12 @@ class BitcoinSettings(models.Model):
             ("connected", "Connected"),
             ("failed", "Connection Failed"),
         ],
+        string="Bitcoin Core Status",
         default="untested",
         readonly=True,
     )
     bitcoin_core_status_message = fields.Text(
-        string="Bitcoin Core Status", readonly=True
+        string="Bitcoin Core Status Details", readonly=True
     )
     use_electrum = fields.Boolean(
         string="Enable Electrum Integration",
@@ -68,10 +69,13 @@ class BitcoinSettings(models.Model):
             ("connected", "Connected"),
             ("failed", "Connection Failed"),
         ],
+        string="Electrum Status",
         default="untested",
         readonly=True,
     )
-    electrum_status_message = fields.Text(string="Electrum Status", readonly=True)
+    electrum_status_message = fields.Text(
+        string="Electrum Status Details", readonly=True
+    )
     max_addresses_per_import = fields.Integer(
         string="Max Addresses per Import",
         default=50,
