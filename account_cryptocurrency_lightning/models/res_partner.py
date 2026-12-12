@@ -3,20 +3,14 @@ from odoo import fields, models
 
 class ResPartner(models.Model):
     _inherit = "res.partner"
+    # Plain One2many: Odoo resolves this through the inverse owner_id field.
+    # A stored compute here crashes partner forms (the compute method it
+    # referenced does not exist) and rewrites the relation as the calling user.
     lightning_address_ids = fields.One2many(
         "crypto.lightning.address",
         "owner_id",
         string="Lightning Addresses",
-        compute="_compute_crypto_lightning_address_ids",
-        store=True,
-        readonly=False,
     )
     lightning_payment_ids = fields.One2many(
         "crypto.lightning.payment", "partner_id", string="Lightning Payments"
     )
-
-    def _compute_lightning_address_ids(self):
-        for partner in self:
-            partner.lightning_address_ids = self.env["crypto.lightning.address"].search(
-                [("owner_id", "=", partner.id)]
-            )
