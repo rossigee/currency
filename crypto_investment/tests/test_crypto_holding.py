@@ -4,6 +4,7 @@ from unittest.mock import ANY, MagicMock, patch
 from psycopg2 import IntegrityError
 
 from odoo.tests.common import TransactionCase
+from odoo.tools import mute_logger
 
 from odoo.addons.crypto_investment.models.crypto_blockchain_api import (
     CryptoBlockchainAPI,
@@ -53,12 +54,20 @@ class TestCryptoHolding(TransactionCase):
 
     def test_holding_requires_asset(self):
         """Test that holding requires an asset"""
-        with self.assertRaises(IntegrityError):
+        with (
+            mute_logger("odoo.sql_db"),
+            self.assertRaises(IntegrityError),
+            self.env.cr.savepoint(),
+        ):
             self.holding_model.create({"holding_type": "manual", "quantity": 1.0})
 
     def test_holding_requires_quantity(self):
         """Test that holding requires a quantity"""
-        with self.assertRaises(IntegrityError):
+        with (
+            mute_logger("odoo.sql_db"),
+            self.assertRaises(IntegrityError),
+            self.env.cr.savepoint(),
+        ):
             self.holding_model.create(
                 {"asset_id": self.asset.id, "holding_type": "manual"}
             )

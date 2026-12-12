@@ -1,6 +1,7 @@
 from psycopg2 import IntegrityError
 
 from odoo.tests.common import TransactionCase
+from odoo.tools import mute_logger
 
 
 class TestCryptoAsset(TransactionCase):
@@ -27,12 +28,20 @@ class TestCryptoAsset(TransactionCase):
 
     def test_asset_requires_name(self):
         """Test that asset creation requires a name"""
-        with self.assertRaises(IntegrityError):
+        with (
+            mute_logger("odoo.sql_db"),
+            self.assertRaises(IntegrityError),
+            self.env.cr.savepoint(),
+        ):
             self.asset_model.create({"symbol": "BTC", "asset_type": "crypto"})
 
     def test_asset_requires_symbol(self):
         """Test that asset creation requires a symbol"""
-        with self.assertRaises(IntegrityError):
+        with (
+            mute_logger("odoo.sql_db"),
+            self.assertRaises(IntegrityError),
+            self.env.cr.savepoint(),
+        ):
             self.asset_model.create({"name": "Bitcoin", "asset_type": "crypto"})
 
     def test_create_token_asset(self):

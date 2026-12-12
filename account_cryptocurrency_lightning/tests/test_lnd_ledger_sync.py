@@ -42,6 +42,14 @@ class TestLndLedgerSync(TransactionCase):
 
     def setUp(self):
         super().setUp()
+        self.env.user.group_ids = [
+            (
+                4,
+                self.env.ref(
+                    "account_cryptocurrency_lightning.group_lightning_manager"
+                ).id,
+            )
+        ]
         self.Provider = self.env["crypto.lightning.service.provider"]
         self.Tx = self.env["crypto.investment.transaction"]
         self.asset = self.env.ref("crypto_investment.crypto_asset_btc")

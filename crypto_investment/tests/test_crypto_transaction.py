@@ -3,6 +3,7 @@ from datetime import datetime
 from psycopg2 import IntegrityError
 
 from odoo.tests.common import TransactionCase
+from odoo.tools import mute_logger
 
 
 class TestCryptoTransaction(TransactionCase):
@@ -98,7 +99,11 @@ class TestCryptoTransaction(TransactionCase):
 
     def test_transaction_requires_asset(self):
         """Test that transaction requires an asset"""
-        with self.assertRaises(IntegrityError):
+        with (
+            mute_logger("odoo.sql_db"),
+            self.assertRaises(IntegrityError),
+            self.env.cr.savepoint(),
+        ):
             self.transaction_model.create(
                 {
                     "holding_id": self.holding.id,
@@ -110,7 +115,11 @@ class TestCryptoTransaction(TransactionCase):
 
     def test_transaction_requires_quantity(self):
         """Test that transaction requires a quantity"""
-        with self.assertRaises(IntegrityError):
+        with (
+            mute_logger("odoo.sql_db"),
+            self.assertRaises(IntegrityError),
+            self.env.cr.savepoint(),
+        ):
             self.transaction_model.create(
                 {
                     "asset_id": self.asset.id,
