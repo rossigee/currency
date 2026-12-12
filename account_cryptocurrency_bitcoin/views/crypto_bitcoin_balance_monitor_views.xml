@@ -188,7 +188,7 @@
                                     />
                                 </group>
                                 <group string="Help">
-                                    <div class="alert alert-info">
+                                    <div class="alert alert-info" role="alert">
                                         <h5>Balance Change Monitoring</h5>
                                         <p
                                         >This monitor will alert you when the wallet balance changes by:</p>
@@ -218,7 +218,7 @@
                                     <field name="velocity_limit_btc" suffix="BTC" />
                                 </group>
                                 <group string="Help">
-                                    <div class="alert alert-warning">
+                                    <div class="alert alert-warning" role="alert">
                                         <h5>Velocity Monitoring</h5>
                                         <p
                                         >This monitor tracks spending rate and alerts when you exceed spending limits:</p>
@@ -258,7 +258,7 @@
                                 </group>
                             </group>
 
-                            <div class="alert alert-info mt-3">
+                            <div class="alert alert-info mt-3" role="alert">
                                 <h5>Notification Settings</h5>
                                 <ul>
                                     <li><strong
@@ -380,6 +380,7 @@
                                         <span class="badge badge-warning ml-1">
                                                 <i
                                             class="fa fa-exclamation-triangle"
+                                            title="Alerts"
                                         /> <field name="total_alerts" /> alerts
                                             </span>
                                     </t>

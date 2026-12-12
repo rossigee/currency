@@ -217,9 +217,7 @@
 
                         <page string="Instructions">
                             <div class="alert alert-info" role="alert">
-                                <h4
-                                    class="alert-heading"
-                                >Multisig Wallet Setup Instructions</h4>
+                                <h4>Multisig Wallet Setup Instructions</h4>
                                 <hr />
                                 <ol>
                                     <li><strong

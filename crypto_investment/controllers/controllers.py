@@ -29,7 +29,7 @@ class CryptoInvestmentController(http.Controller):
         return api_key_rec.user_id
 
     @http.route(
-        "/crypto/price/<string:symbol>", type="json", auth="user", methods=["GET"]
+        "/crypto/price/<string:symbol>", type="jsonrpc", auth="user", methods=["GET"]
     )
     def get_crypto_price(self, symbol):
         """Get current price for a crypto symbol"""
