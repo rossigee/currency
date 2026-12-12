@@ -11,7 +11,7 @@
             name="email_from"
         >${(object.workflow_id.initiated_by.email_formatted or user.email_formatted) | safe}</field>
         <field name="email_to">${object.signer_email | safe}</field>
-        <field name="body_html" type="html">
+        <field name="body_html">
 <![CDATA[
 <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
     <div style="background-color: #f8f9fa; padding: 20px; border-radius: 10px;">
@@ -101,7 +101,7 @@
         <field
             name="partner_to"
         >${','.join([str(sig.signer_partner_id.id) for sig in object.signature_ids if sig.signer_partner_id])}</field>
-        <field name="body_html" type="html">
+        <field name="body_html">
 <![CDATA[
 <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
     <div style="background-color: #f8f9fa; padding: 20px; border-radius: 10px;">
@@ -168,7 +168,7 @@
             name="subject"
         >🚨 Bitcoin Balance Alert: ${object.multisig_wallet_id.name}</field>
         <field name="email_from">${(user.email_formatted) | safe}</field>
-        <field name="body_html" type="html">
+        <field name="body_html">
 <![CDATA[
 <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
     <div style="background-color: #f8f9fa; padding: 20px; border-radius: 10px;">
@@ -314,7 +314,7 @@
             name="subject"
         >📊 Daily Bitcoin Balance Summary - ${object.multisig_wallet_id.name}</field>
         <field name="email_from">${(user.email_formatted) | safe}</field>
-        <field name="body_html" type="html">
+        <field name="body_html">
 <![CDATA[
 <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
     <div style="background-color: #f8f9fa; padding: 20px; border-radius: 10px;">
