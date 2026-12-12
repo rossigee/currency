@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <!-- Crypto Transaction Views -->
+    <record id="crypto_transaction_tree" model="ir.ui.view">
+        <field name="name">crypto.investment.transaction.tree</field>
+        <field name="model">crypto.investment.transaction</field>
+        <field name="arch" type="xml">
+            <list
+                decoration-danger="sync_state == 'cancelled'"
+                decoration-warning="review_required"
+            >
+                <field name="name" />
+                <field name="asset_id" />
+                <field name="transaction_type" />
+                <field name="timestamp" />
+                <field name="quantity" />
+                <field name="price" />
+                <field name="total_value" />
+                <field name="holding_id" />
+                <field name="source" optional="show" />
+                <field name="sync_state" optional="show" />
+                <field name="review_required" optional="show" />
+            </list>
+        </field>
+    </record>
+
+    <record id="crypto_transaction_form" model="ir.ui.view">
+        <field name="name">crypto.investment.transaction.form</field>
+        <field name="model">crypto.investment.transaction</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" />
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="asset_id" />
+                            <field name="transaction_type" />
+                            <field name="timestamp" />
+                            <field name="quantity" />
+                        </group>
+                        <group>
+                            <field name="price" />
+                            <field name="fee" />
+                            <field name="total_value" />
+                            <field name="net_cost" />
+                        </group>
+                    </group>
+                    <group string="Source">
+                        <field name="holding_id" />
+                        <field name="exchange_id" />
+                        <field name="wallet_address" />
+                    </group>
+                    <group string="Blockchain">
+                        <field name="tx_hash" />
+                        <field
+                            name="block_explorer_url"
+                            widget="url"
+                            invisible="not block_explorer_url"
+                        />
+                        <field name="source" />
+                        <field name="source_ref" />
+                        <field name="sync_state" />
+                        <field name="confirmations" />
+                        <field name="block_height" />
+                        <field name="block_hash" />
+                        <field name="seen_at" />
+                        <field name="last_seen_at" />
+                    </group>
+                    <group string="Review">
+                        <field name="review_required" />
+                        <field name="review_note" />
+                    </group>
+                    <field name="notes" />
+                    <field name="tags" widget="many2many_tags" />
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="crypto_transaction_search" model="ir.ui.view">
+        <field name="name">crypto.investment.transaction.search</field>
+        <field name="model">crypto.investment.transaction</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" />
+                <field name="asset_id" />
+                <field name="tx_hash" />
+                <field name="source_ref" />
+                <field name="holding_id" />
+                <filter
+                    name="needs_review"
+                    string="Needs Review"
+                    domain="[('review_required', '=', True)]"
+                />
+                <filter
+                    name="cancelled"
+                    string="Cancelled/Reorg"
+                    domain="[('sync_state', '=', 'cancelled')]"
+                />
+                <filter
+                    name="draft_mempool"
+                    string="Draft/Mempool"
+                    domain="[('sync_state', '=', 'draft')]"
+                />
+                <filter
+                    name="confirmed"
+                    string="Confirmed"
+                    domain="[('sync_state', '=', 'confirmed')]"
+                />
+                <separator />
+                <filter
+                    name="xpub_core"
+                    string="Bitcoin Core XPUB"
+                    domain="[('source', '=', 'xpub_core')]"
+                />
+                <filter
+                    name="wos_onchain"
+                    string="WoS On-chain"
+                    domain="[('source', '=', 'wos_onchain')]"
+                />
+                <filter
+                    name="wos_lightning"
+                    string="WoS Lightning"
+                    domain="[('source', '=', 'wos_lightning')]"
+                />
+                <group>
+                    <filter
+                        name="group_sync_state"
+                        string="Sync State"
+                        context="{'group_by': 'sync_state'}"
+                    />
+                    <filter
+                        name="group_source"
+                        string="Source"
+                        context="{'group_by': 'source'}"
+                    />
+                    <filter
+                        name="group_asset"
+                        string="Asset"
+                        context="{'group_by': 'asset_id'}"
+                    />
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Actions -->
+    <record id="action_crypto_transactions" model="ir.actions.act_window">
+        <field name="name">Crypto Transactions</field>
+        <field name="res_model">crypto.investment.transaction</field>
+        <field name="view_mode">list,form</field>
+        <field name="help">View your cryptocurrency transactions</field>
+    </record>
+</odoo>

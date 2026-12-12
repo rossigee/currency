@@ -1,13 +1,9 @@
-# Copyright 2019 Brainbean Apps (https://brainbeanapps.com)
-# License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
-
 from odoo import Command, api, fields, models
 
 
 class ResCurrencyRateUpdateWizard(models.TransientModel):
     _name = "res.currency.rate.update.wizard"
     _description = "Currency Rate Update Wizard"
-
     date_from = fields.Date(
         string="Start Date", required=True, default=fields.Date.context_today
     )

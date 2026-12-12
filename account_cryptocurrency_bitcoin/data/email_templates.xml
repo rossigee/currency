@@ -1,21 +1,17 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<odoo>
+<odoo noupdate="1">
     <!-- Email Template for Multisig Signature Request -->
-    <template
-        id="email_template_multisig_signature_request"
-        name="Multisig Wallet: Signature Request"
-        model="mail.template"
-        noupdate="1"
-    >
-            <field name="model_id" ref="model_crypto_bitcoin_multisig_signature" />
-            <field
+    <record id="email_template_multisig_signature_request" model="mail.template">
+        <field name="name">Multisig Wallet: Signature Request</field>
+        <field name="model_id" ref="model_crypto_bitcoin_multisig_signature" />
+        <field
             name="subject"
         >Action Required: Bitcoin Multisig Wallet Setup - ${object.workflow_id.wallet_name}</field>
-            <field
+        <field
             name="email_from"
         >${(object.workflow_id.initiated_by.email_formatted or user.email_formatted) | safe}</field>
-            <field name="email_to">${object.signer_email | safe}</field>
-            <field name="body_html" type="html">
+        <field name="email_to">${object.signer_email | safe}</field>
+        <field name="body_html">
 <![CDATA[
 <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
     <div style="background-color: #f8f9fa; padding: 20px; border-radius: 10px;">
@@ -92,24 +88,20 @@
 </div>
 ]]>
             </field>
-        </template>
+    </record>
 
-        <!-- Email Template for Workflow Completion -->
-        <template
-        id="email_template_multisig_workflow_complete"
-        name="Multisig Wallet: Setup Complete"
-        model="mail.template"
-        noupdate="1"
-    >
-            <field name="model_id" ref="model_crypto_bitcoin_multisig_workflow" />
-            <field name="subject">Multisig Wallet Created: ${object.wallet_name}</field>
-            <field
+    <!-- Email Template for Workflow Completion -->
+    <record id="email_template_multisig_workflow_complete" model="mail.template">
+        <field name="name">Multisig Wallet: Setup Complete</field>
+        <field name="model_id" ref="model_crypto_bitcoin_multisig_workflow" />
+        <field name="subject">Multisig Wallet Created: ${object.wallet_name}</field>
+        <field
             name="email_from"
         >${(object.initiated_by.email_formatted or user.email_formatted) | safe}</field>
-            <field
+        <field
             name="partner_to"
         >${','.join([str(sig.signer_partner_id.id) for sig in object.signature_ids if sig.signer_partner_id])}</field>
-            <field name="body_html" type="html">
+        <field name="body_html">
 <![CDATA[
 <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
     <div style="background-color: #f8f9fa; padding: 20px; border-radius: 10px;">
@@ -166,21 +158,17 @@
 </div>
 ]]>
             </field>
-        </template>
+    </record>
 
-        <!-- Email Template for Balance Alerts -->
-        <template
-        id="email_template_balance_alert"
-        name="Bitcoin Balance Alert"
-        model="mail.template"
-        noupdate="1"
-    >
-            <field name="model_id" ref="model_crypto_bitcoin_balance_monitor" />
-            <field
+    <!-- Email Template for Balance Alerts -->
+    <record id="email_template_balance_alert" model="mail.template">
+        <field name="name">Bitcoin Balance Alert</field>
+        <field name="model_id" ref="model_crypto_bitcoin_balance_monitor" />
+        <field
             name="subject"
         >🚨 Bitcoin Balance Alert: ${object.multisig_wallet_id.name}</field>
-            <field name="email_from">${(user.email_formatted) | safe}</field>
-            <field name="body_html" type="html">
+        <field name="email_from">${(user.email_formatted) | safe}</field>
+        <field name="body_html">
 <![CDATA[
 <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
     <div style="background-color: #f8f9fa; padding: 20px; border-radius: 10px;">
@@ -316,21 +304,17 @@
 </div>
 ]]>
             </field>
-        </template>
+    </record>
 
-        <!-- Email Template for Daily Balance Summary -->
-        <template
-        id="email_template_balance_summary"
-        name="Daily Bitcoin Balance Summary"
-        model="mail.template"
-        noupdate="1"
-    >
-            <field name="model_id" ref="model_crypto_bitcoin_balance_monitor" />
-            <field
+    <!-- Email Template for Daily Balance Summary -->
+    <record id="email_template_balance_summary" model="mail.template">
+        <field name="name">Daily Bitcoin Balance Summary</field>
+        <field name="model_id" ref="model_crypto_bitcoin_balance_monitor" />
+        <field
             name="subject"
         >📊 Daily Bitcoin Balance Summary - ${object.multisig_wallet_id.name}</field>
-            <field name="email_from">${(user.email_formatted) | safe}</field>
-            <field name="body_html" type="html">
+        <field name="email_from">${(user.email_formatted) | safe}</field>
+        <field name="body_html">
 <![CDATA[
 <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
     <div style="background-color: #f8f9fa; padding: 20px; border-radius: 10px;">
@@ -400,5 +384,5 @@
 </div>
 ]]>
             </field>
-        </template>
+    </record>
 </odoo>

@@ -1,8 +1,3 @@
-# Copyright 2009 Camptocamp
-# Copyright 2009 Grzegorz Grzelak
-# Copyright 2019 Brainbean Apps (https://brainbeanapps.com)
-# License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl.html).
-
 import xml.sax
 from collections import defaultdict
 from datetime import date, timedelta
@@ -14,7 +9,6 @@ from odoo import fields, models
 
 class ResCurrencyRateProviderECB(models.Model):
     _inherit = "res.currency.rate.provider"
-
     service = fields.Selection(
         selection_add=[("ECB", "European Central Bank")],
         ondelete={"ECB": "set default"},
@@ -23,10 +17,7 @@ class ResCurrencyRateProviderECB(models.Model):
     def _get_supported_currencies(self):
         self.ensure_one()
         if self.service != "ECB":
-            return super()._get_supported_currencies()  # pragma: no cover
-
-        # List of currencies obrained from:
-        # https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist.zip
+            return super()._get_supported_currencies()
         return [
             "USD",
             "JPY",
@@ -75,16 +66,12 @@ class ResCurrencyRateProviderECB(models.Model):
     def _obtain_rates(self, base_currency, currencies, date_from, date_to):
         self.ensure_one()
         if self.service != "ECB":
-            return super()._obtain_rates(
-                base_currency, currencies, date_from, date_to
-            )  # pragma: no cover
+            return super()._obtain_rates(base_currency, currencies, date_from, date_to)
         invert_calculation = False
         if base_currency != "EUR":
             invert_calculation = True
             if base_currency not in currencies:
                 currencies.append(base_currency)
-
-        # Depending on the date range, different URLs are used
         url = "https://www.ecb.europa.eu/stats/eurofxref"
         if date_from == date_to and date_from == date.today():
             url = url + "/eurofxref-daily.xml"
@@ -92,7 +79,6 @@ class ResCurrencyRateProviderECB(models.Model):
             url = url + "/eurofxref-hist-90d.xml"
         else:
             url = url + "/eurofxref-hist.xml"
-
         handler = EcbRatesHandler(currencies, date_from, date_to)
         with urlopen(url, timeout=10) as response:
             parser = make_parser()
@@ -100,9 +86,9 @@ class ResCurrencyRateProviderECB(models.Model):
             parser.parse(response)
         content = handler.content
         if invert_calculation:
-            for k in content.keys():
+            for k in content:
                 base_rate = float(content[k][base_currency])
-                for rate in content[k].keys():
+                for rate in content[k]:
                     content[k][rate] = str(float(content[k][rate]) / base_rate)
                 content[k]["EUR"] = str(1.0 / base_rate)
         return content
@@ -119,12 +105,12 @@ class EcbRatesHandler(xml.sax.ContentHandler):
     def startElement(self, name, attrs):
         if name == "Cube" and "time" in attrs:
             self.date = fields.Date.from_string(attrs["time"])
-        elif name == "Cube" and all([x in attrs for x in ["currency", "rate"]]):
+        elif name == "Cube" and all(x in attrs for x in ["currency", "rate"]):
             currency = attrs["currency"]
             rate = attrs["rate"]
             if (
                 (self.date_from is None or self.date >= self.date_from)
                 and (self.date_to is None or self.date <= self.date_to)
-                and currency in self.currencies
+                and (currency in self.currencies)
             ):
                 self.content[self.date.isoformat()][currency] = rate
