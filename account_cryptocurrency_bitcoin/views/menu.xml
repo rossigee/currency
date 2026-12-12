@@ -149,7 +149,7 @@
     <menuitem
         id="bitcoin_transaction_fetcher_config_menu"
         name="Bitcoin Transaction Fetchers"
-        parent="account.account_management_menu"
+        parent="account.menu_finance_configuration"
         action="crypto_bitcoin_transaction_fetcher_action"
         sequence="50"
         groups="account_cryptocurrency_bitcoin.group_bitcoin_user"
@@ -158,7 +158,7 @@
     <menuitem
         id="bitcoin_connector_config_menu"
         name="Bitcoin Node Connectors"
-        parent="account.account_management_menu"
+        parent="account.menu_finance_configuration"
         action="bitcoin_connector_action"
         sequence="51"
         groups="account_cryptocurrency_bitcoin.group_bitcoin_user"
